@@ -67,13 +67,13 @@ test('The actual detail mesh survives rebuilding after an intervening coarse vis
   assert.deepStrictEqual(first.faces, again.faces);
 });
 
-test('Experiment 01 stays within 100,000 bytes, excluding the separate lake demo', () => {
+test('Experiment 01 stays within 100,000 bytes, excluding the separate lake and bowl demos', () => {
   const fs = require('node:fs');
   const directory = require('node:path').join(__dirname, '..', 'docs');
   const bytes = path => {
     const stat = fs.statSync(path);
     return stat.isDirectory()
-      ? fs.readdirSync(path).filter(file => path !== directory || file !== 'lake').reduce((sum, file) => sum + bytes(path + '/' + file), 0)
+      ? fs.readdirSync(path).filter(file => path !== directory || !['lake','bowl'].includes(file)).reduce((sum, file) => sum + bytes(path + '/' + file), 0)
       : stat.size;
   };
   const total = bytes(directory);

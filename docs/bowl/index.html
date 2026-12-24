@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#352118">
+  <meta name="description" content="白いサラダボウルの中にプチトマトが四つ。へたの寝癖を覚えて、反対側から同じ一個を見つけよう。">
+  <title>プチトマト · Petite Tomatoes</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23e44a2e'/%3E%3Cpath fill='%23293123' d='M5 6l8 1L17 0l1 6 10 1-8 3 3 5-7-3-7 3 3-5z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="bowl.css">
+  <script defer src="model.js"></script>
+  <script defer src="shaders.js"></script>
+  <script defer src="renderer.js"></script>
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+  <canvas id="bowl" tabindex="0" aria-label="白い器に四つのプチトマト。タップで一個を拡大。ドラッグか矢印キーで回転、プラスとマイナスで拡大縮小、0で視点を戻す。"></canvas>
+  <header>
+    <div class="brand" lang="en">
+      <svg viewBox="0 0 42 42" class="logo" aria-hidden="true">
+        <path fill="#e4482f" d="M21 9C32 5 40 12 39 23C38 34 30 39 20 39C9 39 2 32 2 22C2 11 11 6 21 9Z"/>
+        <path fill="#283927" d="M19 7C18 4 19 1 22 0L24 2Q21 4 22 7Q28 3 34 7L25 10Q29 13 28 17L20 12Q16 16 11 16L16 10L6 8Q12 4 19 7Z"/>
+      </svg>
+      Petite Tomatoes
+    </div>
+    <div class="tools">
+      <button id="reverse" class="glass" title="反対側から同じ四つを再生成（B）">
+        <svg viewBox="0 0 24 24"><path d="M5 9c1-4 13-4 14 0m-4-1 4 2 2-4M19 15c-1 4-13 4-14 0m4 1-4-2-2 4"/></svg>反対から
+      </button>
+      <button id="regen" aria-label="再生成" class="glass" title="同じシードから作り直す（R）">
+        <svg viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 0 1 14.3-4L21 9m0-5.8V9h-5.8M20.5 14a8.5 8.5 0 0 1-14.3 4L3 15m5.8 0H3v5.8"/></svg><span>再生成</span>
+      </button>
+      <button id="about" class="round glass" aria-label="この実験について" title="この実験について">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.3" stroke-width="2"/></svg>
+      </button>
+      <button id="expand" class="round glass" aria-label="全画面" title="全画面（F）" hidden>
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section class="caption">
+      <div class="kicker" lang="en">SPECIMEN 03</div>
+      <h1>プチトマト</h1>
+      <div class="seed" lang="en">SEED <span>20261224</span></div>
+    </section>
+    <div class="controls">
+      <div class="modes glass" role="group" aria-label="生成段階">
+        <button aria-pressed="false" title="1　実とへたの三角形">
+          <svg viewBox="0 0 24 24"><path d="m12 3 10 17H2L12 3ZM7 11.5h10L12 20 7 11.5Z"/></svg>形
+        </button>
+        <button aria-pressed="false" title="2　表皮とへたの質感">
+          <svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>質感
+        </button>
+        <button aria-pressed="true" title="3　洗いたての水滴">
+          <svg viewBox="0 0 24 24"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg>水滴
+        </button>
+      </div>
+      <div class="hint">
+        <svg viewBox="0 0 24 24"><path d="M4 10.2C-.5 15 6 18 12 18c7.5 0 12.7-3 8-7.8M5.8 6.5A8 8 0 0 1 19 8M9 15l3.5 3L9 21"/></svg>ドラッグで回転
+        <i></i><span id="zoomHint">トマトをクリックで拡大</span>
+      </div>
+    </div>
+    <div class="navigation">
+      <div class="zoom glass" role="group" aria-label="表示倍率">
+        <button id="minus" aria-label="縮小" title="縮小（−）"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <output id="ratio" aria-label="倍率">1.0×</output>
+        <button id="plus" aria-label="拡大" title="拡大（＋）"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+      <button class="round glass" id="reset" aria-label="視点を戻す" title="視点を戻す（0）">
+        <svg viewBox="0 0 24 24"><path d="M3 9h5m-5 0V4m.2 5a9 9 0 1 1 .3 7"/></svg>
+      </button>
+    </div>
+  </main>
+  <div id="message" role="status" aria-live="polite" hidden></div>
+  <section id="error" hidden>
+    <h2>器を表示できませんでした</h2>
+    <p>WebGL 2 が使えるブラウザで開いてください。</p>
+    <button onclick="location.reload()" class="glass">再読み込み</button>
+  </section>
+  <dialog aria-labelledby="title">
+    <form method="dialog"><button class="round" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
+    <div class="kicker" lang="en">PETITE TOMATOES &nbsp; / &nbsp; 03</div>
+    <h2 id="title">左の一個は、どこへ？</h2>
+    <p>左のトマトのへたを覚えてから「反対から」を押してください。四つの細部をいったん手放し、同じシードで作り直して、器を反対側から眺めます。</p>
+    <p>三つの頂点にそれぞれ半径を持たせました。頂点を一か所に集めると球、二か所に分けると茎、三か所に広げて薄くするとへたになります。</p>
+    <dl>
+      <div><dt>表示中の三角形</dt><dd id="faces">—</dd></div>
+      <div><dt>水滴の数</dt><dd id="drops">—</dd></div>
+      <div><dt>形状の生成時間</dt><dd id="elapsed">—</dd></div>
+      <div><dt>形状のチェックサム</dt><dd id="checksum">—</dd></div>
+      <div><dt>細部の再生成</dt><dd id="result">—</dd></div>
+    </dl>
+    <p class="sub">トマトをタップすると、その一個に寄ります。もう一度タップすると器全体に戻ります。スクロールかピンチで倍率を変更できます。</p>
+    <p class="sub">0.5× まで離れると細部を解放し、0.7× で復元します。矢印キーで回転、0 で視点を戻す、1〜3 で表示を切り替えます。H で操作を隠せます。</p>
+    <a href="https://github.com/yo4e/PetiteTomatoes/blob/main/EXPERIMENT_03.md" target="_blank" rel="noopener">実験 03 の記録 ↗</a>
+    <div class="links"><a href="../">01　岩</a><a href="../lake/">02　白樺林</a></div>
+  </dialog>
+</body>
+</html>

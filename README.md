@@ -2,7 +2,7 @@
 
 **Tiny seeds. Infinite worlds.**　小さな種から、無限の世界へ。
 
-**[湖畔を歩いてみる ↗](https://yo4e.github.io/PetiteTomatoes/lake/)**　·　[実験02の記録](EXPERIMENT_02.md)　·　**[岩を回してみる ↗](https://yo4e.github.io/PetiteTomatoes/)**　·　[実験01の記録](EXPERIMENT_01.md)　·　[コンセプトと実験計画](CONCEPT.md)　·　[先行研究と実装例](RESEARCH.md)　·　[文献集（BibTeX）](references.bib)　·　[MIT License](LICENSE)
+**[プチトマトを回してみる ↗](https://yo4e.github.io/PetiteTomatoes/bowl/)**　·　[実験03の記録](EXPERIMENT_03.md)　·　**[湖畔を歩いてみる ↗](https://yo4e.github.io/PetiteTomatoes/lake/)**　·　[実験02の記録](EXPERIMENT_02.md)　·　**[岩を回してみる ↗](https://yo4e.github.io/PetiteTomatoes/)**　·　[実験01の記録](EXPERIMENT_01.md)　·　[コンセプトと実験計画](CONCEPT.md)　·　[先行研究と実装例](RESEARCH.md)　·　[文献集（BibTeX）](references.bib)　·　[MIT License](LICENSE)
 
 白い皿の上に、プチトマトが四つある。俺の好きなやつは左の一個だ。ヘタの寝癖がいちばん威勢がいい。
 
@@ -27,6 +27,16 @@ Petite Tomatoes は、ごく少ないデータから、必要な場所に必要�
 - **同じ場所に戻る。** 世界のシード（乱数の種）、生成規則の版、物の位置と識別子から細部を決める。誰かが岩に付けた印は、変更として別に残す。
 
 出発点は、[Stillwater の湖畔](https://yo4e.github.io/stillwater/)を作りながら考えた「データを小さく保ったまま、どこまで本物らしくできるか」という問いと、共同作業空間 [4der](https://github.com/4der-project) の構想です。
+
+## 実験 03　サラダボウルのプチトマト
+
+[**四つのプチトマトを回す**](https://yo4e.github.io/PetiteTomatoes/bowl/)　·　[左の一個に寄る](https://yo4e.github.io/PetiteTomatoes/bowl/#left)　·　WebGL 2　·　配信ファイル合計 **52,271 バイト**（圧縮前）
+
+[![木のテーブルに白いサラダボウル。中に四つのプチトマト](media/bowl.webp)](https://yo4e.github.io/PetiteTomatoes/bowl/)
+
+冒頭の四つを、実際に作ってみました。左の一個をタップして、へたの跳ね方を覚えたら「反対から」を押してみてください。精密な形を作り直し、反対側から同じ四つを眺められます。
+
+実と茎とへたは、三つの頂点に半径を持たせて作りました。[実験記録](EXPERIMENT_03.md)では、共通にできた計算と、部位ごとに変えたところを説明しています。
 
 ## 実験 02　湖を一周して、同じ岩に会いに行く
 
