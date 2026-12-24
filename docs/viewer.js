@@ -83,7 +83,7 @@
     },0);
     if(!workerEnabled){sync();return;}
     try{
-      worker=new Worker('generator.js');
+      worker=new Worker('generator.js?v=2');
       worker.onmessage=e=>done(e.data);
       worker.onerror=e=>{
         if(id!==token)return;
@@ -113,13 +113,13 @@
     $('#minus').disabled=z<=.3;
     $('#plus').disabled=z>=3.4;
     document.body.classList.toggle('near',z>1.26);
-    if(!distant&&z<=.505){
+    if(!distant&&Number(z.toFixed(1))<=.5){
       distant=true;
       if(mode===2){
         discard();describe();
         toast('細部を解放　·　0.7× まで寄ると再生成');
       }
-    }else if(distant&&z>=.695){
+    }else if(distant&&Number(z.toFixed(1))>=.7){
       distant=false;
       if(mode===2){toast('同じ種から再生成中…',0);build();}
     }

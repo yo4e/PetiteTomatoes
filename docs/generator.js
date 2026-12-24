@@ -32,11 +32,13 @@ globalThis.RockRecipe = (() => {
     ];
     return Float32Array.from(cuts, (a,i)=>a + (sample(key,128+i)-.5)*.028);
   }
-  // Non-security, byte-order independent FNV-1a checksum of float32 bit patterns.
+  // Non-security, byte-order independent FNV-1a checksum of float or index data.
   function fingerprint(values) {
-    const words = new Uint32Array(values.buffer,values.byteOffset,values.length);
+    const words = values instanceof Float32Array
+      ? new Uint32Array(values.buffer,values.byteOffset,values.length) : values;
+    const bits = 8 * words.BYTES_PER_ELEMENT;
     let h = 2166136261;
-    for (const w of words) for(let i=0;i<32;i+=8) h=Math.imul(h^((w>>>i)&255),16777619);
+    for (const w of words) for(let i=0;i<bits;i+=8) h=Math.imul(h^((w>>>i)&255),16777619);
     return (h>>>0).toString(16).toUpperCase().padStart(8,'0');
   }
   // A small tiled noise volume for the surface relief.
@@ -57,11 +59,13 @@ globalThis.RockRecipe = (() => {
   }
   // Sample the level set once per direction, then reuse it at any camera angle.
   // The fixed eight positive kernels make a single star-shaped body in this test.
-  function mesh(key, fine) {
+  function mesh(key, fine, N=fine?96:42) {
     const balls=base(key), chips=fine?detail(key):null;
     const noise=field(key);
-    const N=fine?144:42, side=N+1, count=6*N*N+2;
-    const data=new Float32Array(count*6), faces=new Uint32Array(36*N*N);
+    if(!Number.isInteger(N)||N<2||N>256) throw RangeError('subdivision');
+    const side=N+1, count=6*N*N+2;
+    const Index=count<=65535?Uint16Array:Uint32Array;
+    const data=new Float32Array(count*6), faces=new Index(36*N*N);
     const lookup=new Map(), grid=new Uint32Array(side*side);
     let vertexCount=0, cursor=0;
     function surface(u,v,w) {

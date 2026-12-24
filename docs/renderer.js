@@ -52,7 +52,7 @@ globalThis.StoneRenderer=function(canvas) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.faces,gl.STATIC_DRAW);
     gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
-    return {vao,v,e,count:mesh.faces.length};
+    return {vao,v,e,count:mesh.faces.length,format:mesh.faces.BYTES_PER_ELEMENT===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT};
   }
   function release(m){
     gl.bindVertexArray(null);
@@ -71,7 +71,7 @@ globalThis.StoneRenderer=function(canvas) {
     const portrait=w/h<.95;
     const radius=Math.min(w*(portrait?.291:.218),h*(h<530?.298:.347))*zoom;
     const lift=portrait?.097:.065;
-    const drawSurface=()=>{gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);};
+    const drawSurface=()=>{gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,m.format,0);};
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
     gl.viewport(0,0,size,size);gl.enable(gl.DEPTH_TEST);
     gl.clear(gl.DEPTH_BUFFER_BIT);

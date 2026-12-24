@@ -43,10 +43,10 @@ globalThis.StoneShaders = (() => {
   out vec4 color;
   float grain(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))))-.5;}
   vec3 noise3(vec3 p){return texture(field,p/64.).rgb*2.-1.;}
-  float sq(float a){return a*a;}
+
   float shade(vec3 p,float blur,float bias){
     vec3 coord=(lightFrame*p)*vec3(.24,.24,-.24)+.5;
-    coord.z-=bias;
+    coord.z=clamp(coord.z-bias,.001,.999);
     float lit=0.;
     vec2 dir=vec2(0.,1.);
     for(int i=0;i<12;i++){
