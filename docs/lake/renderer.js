@@ -1,4 +1,4 @@
-globalThis.LakeRenderer=function(canvas,world,sky,atlas){
+globalThis.LakeRenderer=function(canvas,world,sky,atlas,bark,blade){
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'high-performance'});
   if(!gl)throw Error('WebGL 2 を利用できません。ブラウザのグラフィック設定をご確認ください。');
   const g=gl, T=g.TEXTURE_2D,V=g.TEXTURE_3D,F=g.FRAMEBUFFER;
@@ -15,18 +15,18 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas){
     if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
     g.useProgram(p);
     const loc={};
-    for(const name of ['eye','basis','lens','clock','bake','kind','mirror','waves[0]','resolution',
-      'panorama','leaves','soil','field','shade','reflection']){
+    for(const name of ['eye','basis','lens','clock','bake','kind','mirror','waves[0]','resolution','focus',
+      'panorama','leaves','soil','field','shade','reflection','bark','blade','photograph','distances']){
       const u=g.getUniformLocation(p,name);
       if(u!==null)loc[name]=u;
     }
-    ['panorama','leaves','soil','field','shade','reflection'].forEach((name,i)=>{
+    ['panorama','leaves','soil','field','shade','reflection','bark','blade','photograph','distances'].forEach((name,i)=>{
       if(name in loc)g.uniform1i(loc[name],i);
     });
     return {p,loc};
   }
   const scene=program(S.vert,S.frag),caster=program(S.vert,S.depth),
-        horizon=program(S.screen,S.horizon),water=program(S.surface,S.water);
+        horizon=program(S.screen,S.horizon),water=program(S.surface,S.water),lensBlur=program(S.screen,S.lensBlur);
   function upload({kind,data,faces,instances}){
     const vao=g.createVertexArray(),buffers=[];
     g.bindVertexArray(vao);
@@ -50,12 +50,18 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas){
   const batches=map.batches.map(upload);
   map.batches.length=0;
   const base=batches.find(b=>b.kind===5);
-  let fine,changed=true;
+  let fine,branch,changed=true;
+  function release(b){
+    g.deleteVertexArray(b.vao);
+    for(const buf of b.buffers)g.deleteBuffer(buf);
+  }
+  function birch(model){
+    if(branch)branch.forEach(release);
+    branch=model?model.batches.map(upload):null;
+    changed=true;
+  }
   function detail(m){
-    if(fine){
-      g.deleteVertexArray(fine.vao);
-      for(const b of fine.buffers)g.deleteBuffer(b);
-    }
+    if(fine)release(fine);
     fine=m?upload(map.specimen(m)):null;changed=true;
   }
   function tex(i,t=T,mip=false,wrapX=g.CLAMP_TO_EDGE,wrapY=wrapX){
@@ -74,6 +80,10 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas){
   g.texImage2D(T,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,sky);
   tex(1,T,true);
   g.texImage2D(T,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,atlas);g.generateMipmap(T);
+  tex(6,T,true,g.REPEAT);
+  g.texImage2D(T,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,bark);g.generateMipmap(T);
+  tex(7,T,true);
+  g.texImage2D(T,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,blade);g.generateMipmap(T);
   tex(2);
   g.texImage2D(T,0,g.RGBA,512,512,0,g.RGBA,g.UNSIGNED_BYTE,map.soil);
   map.soil=null;
@@ -103,6 +113,28 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas){
     g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT24,w,h);
     g.framebufferRenderbuffer(F,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,depth);check();
   }
+  let closeup=null;
+  function lensTarget(w,h){
+    if(closeup&&w===closeup.w&&h===closeup.h)return;
+    if(closeup){
+      g.deleteFramebuffer(closeup.fb);
+      g.deleteTexture(closeup.color);
+      g.deleteTexture(closeup.z);
+      closeup=null;
+    }
+    if(!w)return;
+    const fb=g.createFramebuffer();
+    g.bindFramebuffer(F,fb);
+    const color=tex(8,T,true);
+    g.texImage2D(T,0,g.RGBA,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);
+    g.framebufferTexture2D(F,g.COLOR_ATTACHMENT0,T,color,0);
+    const z=tex(9);
+    g.texParameteri(T,g.TEXTURE_MIN_FILTER,g.NEAREST);
+    g.texParameteri(T,g.TEXTURE_MAG_FILTER,g.NEAREST);
+    g.texImage2D(T,0,g.DEPTH_COMPONENT24,w,h,0,g.DEPTH_COMPONENT,g.UNSIGNED_INT,null);
+    g.framebufferTexture2D(F,g.DEPTH_ATTACHMENT,T,z,0);check();
+    closeup={w,h,fb,color,z};
+  }
   // Cull whole instances against the side planes of both real and reflected
   // frusta. A vertical allowance keeps tree tops even during steep pitches.
   function cull(cam,lens){
@@ -130,6 +162,7 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas){
     g.uniform1i(u.bake,bake?1:0);
     if('mirror' in u)g.uniform1i(u.mirror,mirror?1:0);
     for(let b of batches){
+      if(b.kind>=7&&branch&&!mirror&&!bake)b=branch[b.kind-7];
       if(b===base&&fine&&!mirror&&!bake)b=fine;
       if(!b.count||mirror&&(b.kind===3||b.kind===4&&b.instances.length>4000))continue;
       g.uniform1i(u.kind,b.kind);g.bindVertexArray(b.vao);
@@ -146,9 +179,11 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas){
   function draw(cam){
     const {cos:C,sin:S}=Math,{x,y,z,time,yaw:a,pitch:b}=cam;
     const W=canvas.width,H=canvas.height,aspect=W/H;
-    const f=Math.min(1.52,.94+aspect*.45);
+    const zoom=cam.zoom||1;
+    const f=Math.min(1.52,.94+aspect*.45)*(zoom===1?1:zoom*Math.min(1,aspect*1.14));
+    if(cam.focus)lensTarget(W,H);else lensTarget(0,0);
     const w=Math.max(1,Math.round(W*.6)),h=Math.max(1,Math.round(H*.6));
-    const pose=[x,y,z,a,b,aspect].join('/');
+    const pose=[x,y,z,a,b,aspect,f].join('/');
     function use({p,loc:u},mirror=false){
       g.useProgram(p);
       const pitch=mirror?-b:b;
@@ -159,11 +194,11 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas){
       if('lens' in u)g.uniform2f(u.lens,f/aspect,f);
     }
     function view(mirror){
-      g.bindFramebuffer(F,mirror?lake:null);
+      g.bindFramebuffer(F,mirror?lake:closeup?closeup.fb:null);
       g.viewport(0,0,mirror?w:W,mirror?h:H);
       g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
       use(scene,mirror);
-      if(!mirror)g.enable(g.SAMPLE_ALPHA_TO_COVERAGE);
+      if(!mirror&&!closeup)g.enable(g.SAMPLE_ALPHA_TO_COVERAGE);
       terrain(scene,mirror,false);
       if(!mirror)g.disable(g.SAMPLE_ALPHA_TO_COVERAGE);
       use(horizon,mirror);g.drawArrays(g.TRIANGLES,0,3);
@@ -179,6 +214,14 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas){
     g.uniform3fv(water.loc['waves[0]'],cam.waves);
     g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
     g.drawArrays(g.TRIANGLES,0,3);g.disable(g.BLEND);
+    if(closeup){
+      g.bindFramebuffer(F,null);
+      g.activeTexture(g.TEXTURE8);g.bindTexture(T,closeup.color);g.generateMipmap(T);
+      g.disable(g.DEPTH_TEST);use(lensBlur);
+      g.uniform2f(lensBlur.loc.resolution,W,H);
+      g.uniform1f(lensBlur.loc.focus,cam.focus);
+      g.drawArrays(g.TRIANGLES,0,3);g.enable(g.DEPTH_TEST);
+    }
   }
-  return {draw,detail};
+  return {draw,detail,birch};
 };

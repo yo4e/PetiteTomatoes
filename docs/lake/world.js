@@ -52,10 +52,12 @@ globalThis.LakeWorld = function LakeWorld(seed=20261224) {
     if(H(x,z)<37)obstacles.push([x,z,.20+w*(type>=4?.012:.017)]);
   }
   // A small number of framing trees keeps the initial sightline open.
-  for(const args of [[-5.75,14.4,12.6,1],[-4.44,15.54,8.0,4],[5.25,15.02,9.8,5],[7.95,15.3,12,0],
+  for(const args of [[-7.06,12.6,11.8,1],[-4.44,15.54,8.0,4],[5.25,15.02,9.8,5],[7.95,15.3,12,0],
     [-9.9,10.74,7.1,5],[7.3,9.82,10.4,0],[11.9,8,11,4],[-15,2.2,11,3],[-14.2,-7.5,7.9,4]]){
     if(height(args[0],args[1])>.04&&walkOK(args[0],args[1],1.26))tree(...args);
   }
+  const birch=trees.find(t=>t.x===-4.44&&t.z===15.54);
+  obstacles.push([birch.x,birch.z,.41]);
   const pine=stream(8000);
   for(let i=0;i<4300;i++){
     const x=pine(-48,48),z=pine(-48,48),[d,path,r]=polar(x,z);
@@ -127,8 +129,14 @@ globalThis.LakeWorld = function LakeWorld(seed=20261224) {
     const [x,z]=point(t);
     return {x,z,y:height(x,z)+1.57,yaw:-t,pitch:-.103};
   }
+  function observe(x,z,yaw,pitch,zoom=1,focus=0){
+    return {x,z,y:height(x,z)+1.57,yaw,pitch,zoom,focus};
+  }
   const start=cameraAt(0),views=[start,cameraAt(-1.36),cameraAt(Math.PI),
-    {x:1.76,z:17.55,y:height(1.76,17.55)+1.57,yaw:.229,pitch:-.585}];
-  return {height,polar,point,trail,shore,noise,seed,stream,trees,stones,tufts,bench,specimen,
+    observe(1.79,16.38,.43,-.94,1.12,1.52),
+    observe(-4.87,18.06,.415,.287),
+    observe(-4.48,16.34,.254,-.204,1.42,.677),
+    observe(-3.185,16.95,0,-.078,3.74,.40)];
+  return {height,polar,point,trail,shore,noise,seed,stream,trees,stones,tufts,bench,specimen,birch,
     onBench,canStand,obstacles,views,start,cameraAt};
 };

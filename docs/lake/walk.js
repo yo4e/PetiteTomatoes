@@ -1,27 +1,37 @@
 // Separate walking, seating and distance hysteresis from the browser controls.
-globalThis.LakeWalk=function(w,changeDetail,reduced=false){
+globalThis.LakeWalk=function(w,changeDetail,reduced=false,changeTree=()=>{}){
   const {sin:S,cos:C,hypot:H,PI,atan2}=Math,tau=2*PI;
   const clamp=(a,x,b)=>Math.max(a,Math.min(b,x));
   const ease=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
   const wrap=a=>atan2(S(a),C(a));
   const cam={...w.start,time:0,waves:[0,0,-99,0,0,-99,0,0,-99]};
   let seated=false,returnHere,transition,angle=null,pace=0,stride=0,offset=0,pitchOffset=0,wanted=false;
-  let walked=0;
+  let walked=0,treeWanted=false,view=-1;
   const b=w.bench,r=w.specimen;
   const distance=()=>H(cam.x-r.x,cam.z-r.z);
+  const trunkDistance=()=>H(cam.x-w.birch.x,cam.z-w.birch.z);
   function check(){
+    const t=trunkDistance();
+    if(!treeWanted&&t<=6){treeWanted=true;changeTree(true);}
+    else if(treeWanted&&t>8){treeWanted=false;changeTree(false);}
     const d=distance();
     if(!wanted&&d<=6){wanted=true;changeDetail(true);}
     else if(wanted&&d>8){wanted=false;changeDetail(false);}
   }
   function look(dx,dy){
     if(transition)return;
+    dx/=cam.zoom||1;dy/=cam.zoom||1;
     cam.yaw+=dx;
     const p=clamp(-1.4,cam.pitch+dy,1.36);
     if(angle!==null){offset+=dx;pitchOffset+=p-cam.pitch;}
     cam.pitch=p;
   }
+  function unfocus(){
+    view=-1;
+    cam.zoom=1;cam.focus=0;
+  }
   function jump(i){
+    unfocus();view=i;
     seated=false;transition=null;angle=null;pace=0;stride=0;
     Object.assign(cam,w.views[i]);
     check();
@@ -34,6 +44,7 @@ globalThis.LakeWalk=function(w,changeDetail,reduced=false){
   function sit(){
     if(transition||!canSit())return;
     angle=null;
+    unfocus();
     if(!seated)returnHere={x:cam.x,y:w.height(cam.x,cam.z)+1.57,z:cam.z,yaw:cam.yaw,pitch:cam.pitch};
     seated=!seated;
     const target=seated?{x:b.x,y:b.y+1.17,z:b.z,yaw:b.yaw,pitch:-.084}:returnHere;
@@ -51,7 +62,7 @@ globalThis.LakeWalk=function(w,changeDetail,reduced=false){
       if(t>=1)transition=null;
     }else if(!seated){
       const x=cam.x,z=cam.z;
-      if(forward||right)angle=null;
+      if(forward||right){angle=null;unfocus();}
       if(angle!==null){
         // Advance by arc length, so the pace remains even through tight turns.
         const [X,Z]=w.point(angle+.002);
@@ -92,10 +103,10 @@ globalThis.LakeWalk=function(w,changeDetail,reduced=false){
     check();
     return {step,finished};
   }
-  return {cam,update,check,distance,lap,jump,look,sit,canSit,get seated(){return seated;},
+  return {cam,update,check,distance,trunkDistance,get view(){return view;},lap,jump,look,sit,canSit,get seated(){return seated;},
     get moving(){return angle!==null;},get walkingDistance(){return walked;}};
 };
-globalThis.LakeDetail=function(renderer,makeWorker){
+globalThis.LakeDetail=function(renderer,makeWorker,request=true,build=()=>makeSpecimen(true)){
   let want=false,working=false,worker,first='',hash='',runs=0,released=0,failed=false;
   function accept(m){
     working=false;
@@ -107,7 +118,7 @@ globalThis.LakeDetail=function(renderer,makeWorker){
   function fallback(){
     if(worker)worker.terminate();
     worker=null;
-    if(working)setTimeout(()=>{if(want)accept(makeSpecimen(true));else working=false;},0);
+    if(working)setTimeout(()=>{if(want)accept(build());else working=false;},0);
   }
   function change(near){
     want=near;
@@ -122,7 +133,7 @@ globalThis.LakeDetail=function(renderer,makeWorker){
         worker=makeWorker();worker.onmessage=e=>accept(e.data);worker.onerror=fallback;
       }catch{fallback();return;}
     }
-    if(worker)worker.postMessage(true);else fallback();
+    if(worker)worker.postMessage(request);else fallback();
   }
   function report(){
     const count=failOrCount();
@@ -156,13 +167,22 @@ if(typeof document!=='undefined') (async()=>{
     return im.decode().then(()=>im);
   }
   try{
-    const images=await Promise.all(['sky','atlas'].map(readImage));
+    const images=await Promise.all(['sky','atlas','bark','leaf'].map(readImage));
     const world=LakeWorld(),renderer=LakeRenderer(canvas,world,...images);
     images.length=0;
     const detail=LakeDetail(renderer,()=>new Worker('../generator.js?v=2'));
-    const walk=LakeWalk(world,detail.change,matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const tree=LakeDetail({detail:renderer.birch},()=>new Worker('birch.js?v=3'),
+      {seed:world.seed,tree:world.birch},()=>birchSpecimen(world.seed,world.birch));
+    const walk=LakeWalk(world,detail.change,matchMedia('(prefers-reduced-motion: reduce)').matches,tree.change);
     const {cam}=walk,sound=LakeAmbience(world);
+    const names=['start','grove','across','rock','birch','bark','leaf'];
+    const inspectButtons=document.querySelectorAll('#study [data-view]');
     function controls(){
+      const studying=walk.view>=3;
+      el('study').hidden=!studying;
+      el('dock').hidden=studying;
+      el('observe').hidden=walk.moving||walk.seated;
+      for(const b of inspectButtons)b.setAttribute('aria-pressed',String(+b.dataset.view===walk.view));
       btn.hidden=walk.seated;
       seat.hidden=!walk.canSit();
       btn.setAttribute('aria-pressed',String(walk.moving));
@@ -171,11 +191,22 @@ if(typeof document!=='undefined') (async()=>{
       seat.title=walk.seated?'立つ（E）':'ベンチに座る（E）';
     }
     function stats(){
-      const r=detail.report();
+      const r=detail.report(),t=tree.report();
+      el('treeState').textContent=walk.trunkDistance().toFixed(1)+' m　'+t.state;
+      el('treeMatch').textContent=t.count;
       el('distance').textContent=walk.distance().toFixed(1)+' m';
       el('state').textContent=r.state;el('hash').textContent=r.hash;el('match').textContent=r.count;
     }
-    function jump(i){walk.jump(i);controls();panel.close();canvas.focus();}
+    function jump(i){
+      walk.jump(i);controls();panel.close();canvas.focus();
+      clearTimeout(hideTimer);el('note').classList.remove('show');
+    }
+    function fromLink(){
+      const n=names.indexOf(location.hash.slice(1));
+      if(n>=0)jump(n);
+    }
+    window.addEventListener('hashchange',fromLink);
+    fromLink();
     function sit(){if(!walk.canSit())say('ベンチは出発点のそばにあります');walk.sit();controls();}
     function quiet(){body.classList.toggle('quiet');panel.close();canvas.focus();}
     btn.onclick=()=>{walk.lap();controls();};
@@ -206,12 +237,13 @@ if(typeof document!=='undefined') (async()=>{
     window.addEventListener('keydown',e=>{
       if(e.ctrlKey||e.altKey||e.metaKey)return;
       const k=e.key.toLowerCase();
-      if(['1','2','3','4'].includes(k)){jump(Number(k)-1);return;}
+      if(/^[1-7]$/.test(k)){jump(Number(k)-1);return;}
       if(panel.open)return;
       if(k.startsWith('arrow'))e.preventDefault();
       if(e.repeat)return;
       if(k==='e')sit();
       else if(k==='h')quiet();
+      else if(k==='escape'&&walk.view>=3)jump(0);
       else if(k==='escape'&&walk.moving){walk.lap();controls();}
       else keys.add(k);
     });
@@ -270,21 +302,24 @@ if(typeof document!=='undefined') (async()=>{
       const seconds=previous?(now-previous)*.001:0,dt=Math.min(.125,seconds);
       previous=now;
       try{
-        const active=walk.moving;
+        const active=walk.moving,prior=walk.view;
         const f=pressed('w')+pressed('arrowup')-pressed('s')-pressed('arrowdown')-(pad?.dy||0);
         const r=pressed('d')-pressed('a')+(pad?.dx||0);
         const yaw=pressed('arrowright')-pressed('arrowleft');
         if(yaw)walk.look(1.6*dt*yaw,0);
         const {step,finished}=walk.update(dt,f,r,keys.has('shift'));
         if(finished)say('湖を一周しました　約'+Math.round(walk.walkingDistance)+' m',3300);
-        if(near!==walk.canSit()||active!==walk.moving){controls();near=walk.canSit();}
+        if(near!==walk.canSit()||active!==walk.moving||prior!==walk.view){controls();near=walk.canSit();}
         if(panel.open&&now-stamp>200){stats();stamp=now;}
         sound.update(cam,dt,step);
+        if(!ready&&walk.view>=5&&tree.report().state==='生成中'){
+          requestAnimationFrame(tick);return;
+        }
         resize();
         renderer.draw(cam);
         if(!ready){
           ready=true;controls();body.classList.remove('loading');el('loader').hidden=true;
-          say(touch?'左で歩く　右で見回す':'W A S D で歩く　ドラッグで見回す',4100);
+          if(walk.view<3)say(touch?'左で歩く　右で見回す':'W A S D で歩く　ドラッグで見回す',4100);
         }else if(seconds>0&&budget>500000){
           elapsed+=seconds;frames++;
           if(frames===50){

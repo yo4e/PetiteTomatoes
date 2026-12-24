@@ -30,17 +30,21 @@ Petite Tomatoes は、ごく少ないデータから、必要な場所に必要�
 
 ## 実験 02　湖を一周して、同じ岩に会いに行く
 
-[**ブラウザで湖畔を歩く**](https://yo4e.github.io/PetiteTomatoes/lake/)　·　WebGL 2　·　音源を除く配信ファイル合計 **709,411 バイト**（圧縮前）
+[**ブラウザで湖畔を歩く**](https://yo4e.github.io/PetiteTomatoes/lake/)　·　WebGL 2　·　音源を除く配信ファイル合計 **913,730 バイト**（圧縮前）
 
 [![背の高い木々と雪の峰を映す湖。岸の左に木のベンチ、右に白い筋のある岩](media/lake.webp)](https://yo4e.github.io/PetiteTomatoes/lake/)
 
-出発点から右手に見えるのが、実験 01 の岩です。「一周する」で約 131 m の小道を歩くと、岩の細部は一度メモリから解放され、戻る頃に同じ種から再生成されます。右上の ⓘ で初回との照合結果を確認できます。
+[**シラカバを観察する**](https://yo4e.github.io/PetiteTomatoes/lake/#birch)　·　[樹皮](https://yo4e.github.io/PetiteTomatoes/lake/#bark)　·　[葉](https://yo4e.github.io/PetiteTomatoes/lake/#leaf)　·　[石英脈のある岩](https://yo4e.github.io/PetiteTomatoes/lake/#rock)
+
+ベンチの左に一本だけ、枝先まで近寄れる木を育てました。シラカバです。幹の黒い山形を見つけたら、低い枝の先に二枚並んでいる葉を見てください。「木を見る」で観察を始め、歩き出すと普段の視野に戻ります。
+
+出発点から右手に見えるのが、実験 01 の岩です。「一周する」で約 131 m の小道を歩くと、シラカバと岩の細部はそれぞれ一度メモリから解放され、戻る頃に同じ種から再生成されます。右上の ⓘ で初回との照合結果を確認できます。
 
 W A S D で歩き、ドラッグで周りを見渡せます。ベンチに座ると視点が下がります。スピーカーをオンにすると [Stillwater](https://yo4e.github.io/stillwater/) の風、水、足音、鳥の声が加わります（音源は別途約 2.34 MB）。[実験記録](EXPERIMENT_02.md)には再生成する範囲、素材の作り方、容量の内訳をまとめました。
 
 ## 実験 01　石英脈のある岩
 
-[**ブラウザで標本を見る**](https://yo4e.github.io/PetiteTomatoes/)　·　WebGL 2　·　配信ファイル合計 **42,839 バイト**（圧縮前）
+[**ブラウザで標本を見る**](https://yo4e.github.io/PetiteTomatoes/)　·　WebGL 2　·　配信ファイル合計 **43,097 バイト**（圧縮前）
 
 最初の標本は、白い筋の走る岩を一つ。8 個のメタボールから作った丸い原形に、色と陰影を足したらどこまで岩に見えるか。さらに縁を削ると何が変わるか。外部のモデルや画像は使っていません。
 

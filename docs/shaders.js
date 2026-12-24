@@ -78,9 +78,10 @@ globalThis.StoneShaders = (() => {
     }
     color=vec4(rgb+grain(gl_FragCoord.xy)*.014,1.);
   }`;
-  const frag = shared + `
-  in vec3 pos, norm;
-  // Approximate cell borders serve as intermittent hairline fractures.
+  // The studio and lake share the exact same specimen-space material.
+  // It reads p, N, stage, field and noise3, and yields base, M, rgh, ao.
+  const mineral = Object.freeze({
+    joint: `  // Approximate cell borders serve as intermittent hairline fractures.
   float joint(vec3 p){
     vec3 i=floor(p), f=fract(p);
     vec2 d=vec2(9.);
@@ -93,12 +94,8 @@ globalThis.StoneShaders = (() => {
     }
     return sqrt(d.y)-sqrt(d.x);
   }
-  void main(){
-    vec3 p=pos;
-    vec3 V=normalize(transpose(camera)*vec3(0.,0.,7.8125)-p);
-    vec3 L=transpose(lightFrame)*vec3(0.,0.,1.);
-    vec3 N=normalize(norm);
-    float quartz=0., rgh=.7, ao=1., height=0.;
+`,
+    surface: `    float quartz=0., rgh=.7, ao=1., height=0.;
     vec3 base=vec3(.55,.565,.57);
     vec3 dx=dFdx(p),dy=dFdy(p);
     float footprint=max(length(dx),length(dy));
@@ -150,7 +147,16 @@ globalThis.StoneShaders = (() => {
     float det=dot(dx,U);
     vec3 grad=sign(det)*(dFdx(height)*U+dFdy(height)*W);
     vec3 M=normalize(N-grad/max(abs(det),1.e-9));
-    float visibility=shade(p+N*.004,.0033,.0014);
+`
+  });
+  const frag = shared + `
+  in vec3 pos, norm;
+${mineral.joint}  void main(){
+    vec3 p=pos;
+    vec3 V=normalize(transpose(camera)*vec3(0.,0.,7.8125)-p);
+    vec3 L=transpose(lightFrame)*vec3(0.,0.,1.);
+    vec3 N=normalize(norm);
+${mineral.surface}    float visibility=shade(p+N*.004,.0033,.0014);
     float diffuse=max(0.,dot(M,L))*.82+max(0.,dot(N,L))*.18;
     float bounce=clamp(N.y*.5+.5,0.,1.);
     float occ=smoothstep(-.83,-.17,p.y);
@@ -170,5 +176,5 @@ globalThis.StoneShaders = (() => {
     result=mix(result,1.-.17*exp(-max(result-.83,0.)/.17),step(.83,result));
     color=vec4(result+grain(gl_FragCoord.xy)*.008,1.);
   }`;
-  return {pass,depth,vert,full,floor,frag};
+  return {pass,depth,vert,full,floor,frag,mineral};
 })();

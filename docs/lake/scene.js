@@ -40,7 +40,20 @@ void main(){
   N=normal/size.zwz;
   N.xz=R*N.xz;
   info=param;
+  if(kind==5)info.xy=size.xy;
   tint=origin.w;
+  if(kind>=7){
+    // Branches and leaf bases follow the same breeze. Only the tips flutter.
+    float gust=.64+.24*sin(clock*.64)+.12*cos(clock*1.43);
+    float wave=sin(clock*1.85+P.z*.74-P.x*1.01)+.39*sin(clock*3.6+P.x*2.91+P.y*5.4);
+    float sway=.017*smoothstep(.19,2.33,length(local.xz))+.036*smoothstep(2.,8.,local.y);
+    P.xz+=vec2(-.94,.47)*sway*gust*wave;
+    if(kind==8){
+      float flutter=sin(clock*4.9+param.z*28.+P.z*3.3)*gust*(1.-param.y);
+      P+=normal*flutter*.011;
+      N=normalize(N+vec3(.3,.23,.12)*flutter);
+    }
+  }
   if(kind==2||kind==3){
     float gust=.64+.24*sin(clock*.64)+.12*cos(clock*1.43);
     float wave=sin(clock*1.85+P.z*.74-P.x*1.01)+.39*sin(clock*3.6+P.x*2.91+P.y*5.4);
@@ -52,9 +65,10 @@ void main(){
 }`;
   const depth=pre+`
 uniform int kind;
-uniform sampler2D leaves;
+uniform sampler2D leaves,blade;
 in vec4 info;
 void main(){
+  if(kind==8&&texture(blade,info.xy).a<.43)discard;
   if((kind==2||kind==3)&&texture(leaves,info.xy).a<.30)discard;
 }`;
   const common=pre+`
@@ -85,7 +99,7 @@ vec3 air(vec3 c,vec3 d,float t){
     +(.039+.095*fog)*vec3(1.,.86,.59)*pow(max(0.,dot(sun,d)),41.);
 }`;
   const frag=common+`
-uniform sampler2D leaves;
+uniform sampler2D leaves,bark,blade;
 uniform bool mirror;
 uniform int kind;
 in vec3 P,N,local;
@@ -111,27 +125,96 @@ vec3 soilColor(inout vec3 n){
   n=normalize(n+.12*c+.16*d+.16*e+.16*f);
   return base;
 }
-vec3 mineral(inout vec3 n,vec3 p){
-  vec3 a=noise3(p*2.17+.3),b=noise3(p*5.79+a*.59);
-  vec3 c=noise3(p*14.4+b*.54),d=noise3(p*37.2+c*.74);
-  vec3 e=noise3(p*99.+d*.39),f=noise3(p*242.),g=noise3(p*490.);
-  float cloud=a.x*.54+b.x*.32+c.x*.21+d.x*.15;
-  float band=p.y+.174*p.x-.23*p.z+.023*b.g+.009*c.r;
-  float layer=noise3(vec3(p.x*6.,band*77.,p.z*6.)+d*.46).r;
-  float dust=dot(e,vec3(.28,.45,.18))+f.x*.62+g.y*.68+.4*d.y;
-  float oxide=smoothstep(.22,.68,a.z*.56+b.x*.48+c.z*.37+d.y*.33+e.z*.34+f.r*.21);
-  vec3 rock=mix(vec3(.426,.443,.469),vec3(.62,.435,.268),oxide);
-  rock+=.14*cloud+.057*layer+.066*dust;
-  float seam=p.x+.79*p.y+.145*p.z-.225;
-  seam+=.084*a.y+.048*b.y+.019*c.x+.009*d.y+.004*e.g;
-  seam+=.031*smoothstep(.0,.011,band-.207);
-  float delta=abs(seam)-(.036+.023*b.b+.011*d.r+.008*e.g);
-  float quartz=1.-smoothstep(-.004,.006+fwidth(delta),delta+.004*f.z);
-  float thread=abs(seam-.083-.12*b.x+.024*c.g);
-  quartz=max(quartz,(1.-smoothstep(.002,.012+fwidth(thread),thread))*smoothstep(-.21,.45,a.b+.5*c.b));
-  rock=mix(rock,vec3(.924,.899,.82)+.056*dust,quartz);
-  n=normalize(n+.077*c+.09*d+.08*e+.076*f);
-  return rock;
+${StoneShaders.mineral.joint}
+vec3 quartzRock(vec3 p,vec3 n,vec3 ray,float visibility){
+  // Resolve microrelief in the original coordinate system, then rotate
+  // the perturbed normal back into the lakeside light.
+  mat3 R=mat3(info.x,0.,info.y,0.,1.,0.,-info.y,0.,info.x);
+  vec3 N=n*R;
+  const int stage=2;
+${StoneShaders.mineral.surface}
+  M=R*M;
+  float wet=1.-smoothstep(-.02,.14,P.y);
+  float gap=P.y-(earth(P.xz).r*255.-210.)/45.;
+  float occ=smoothstep(-.41,.49,p.y);
+  float diffuse=.82*sat(dot(M,sun))+.18*sat(dot(n,sun));
+  float skyward=sat(.5+.42*n.y+.08*M.y);
+  // Broad cool light from the open sky, warm bounce from the near bank.
+  vec3 env=mix(vec3(.13,.12,.095),vec3(.62,.751,.92),skyward);
+  env+=vec3(1.09,1.03,.895)*sat(dot(M,vec3(-.72,.61,.32)));
+  env+=vec3(.152,.244,.282)*sat(dot(M,vec3(.78,.38,-.49)));
+  vec3 sunColor=vec3(1.,.93,.8);
+  vec3 illum=env*(.41+.59*occ)+sunColor*1.73*diffuse*visibility;
+  float fres=pow(1.-sat(dot(-ray,M)),4.);
+  rgh*=1.-.54*wet;
+  float spec=pow(sat(dot(M,normalize(sun-ray))),mix(130.,14.,rgh))*(1.-rgh);
+  vec3 result=pow(max(base,.025),vec3(2.2))*illum*(1.-wet*.52);
+  result+=sunColor*spec*visibility*.128+(.005+.021*fres)*skyward*(1.+wet);
+  result*=ao*mix(.19,1.,smoothstep(-.74,-.34,p.y));
+  result*=mix(.21,1.,smoothstep(.0,.26,gap));
+  result=1.074*pow(result,vec3(.454545))-.039;
+  return mix(result,1.-.17*exp(-max(result-.83,0.)/.17),step(.83,result));
+}
+vec3 silverBirch(vec3 n,vec3 ray,float lit){
+  float limb=info.z;
+  bool trunk=limb<-.5;
+  bool peel=limb< -1.5;
+  vec2 uv=vec2(info.x,-info.y/2.7);
+  if(!trunk)uv.x*=max(.05,limb*5.5);
+  vec3 paper=texture(bark,uv,-.31).rgb;
+  vec3 a=noise3(local*vec3(13.,6.,13.)),b=noise3(local*vec3(36.,111.,36.));
+  vec3 c=noise3(local*vec3(110.,492.,110.)),d=noise3(local*816.);
+  float lenticel=paper.g+.075*b.g+.048*c.b;
+  vec3 twig=vec3(.265,.139,.091)+.084*b.r+.047*c.g+.089*smoothstep(.3,.64,d.x);
+  if(info.w< -3.5)twig=vec3(.446,.424,.161)+.066*b;
+  if(info.w< -4.5)twig=vec3(.352,.187,.070)+.098*b+.123*d.r;
+  if(info.w< -5.5)twig=vec3(.503,.429,.141)+.095*b+.068*d.r;
+  float age=trunk?1.:smoothstep(.004,.029,limb+.004*a.x);
+  vec3 flake=noise3(local*vec3(137.,1260.,137.));
+  paper+=.043*flake.r+.034*d.b+.025*c.y+.04*b.x;
+  float grain=smoothstep(.45,.79,flake.x+.41*c.g+.29*d.y);
+  paper*=1.-.109*grain;
+  paper=mix(twig,paper,age);
+  if(trunk&&!peel){
+    float scar=smoothstep(.015,.28,info.w+.078*b.x+.047*c.z+.041*d.z-.04);
+    paper=mix(paper,vec3(.145,.112,.084)+.076*b.x+.052*d.y+.069*c.g+.032*flake.r,scar);
+    lenticel-=scar*.55;
+  }
+  if(peel)paper=mix(paper*vec3(.76,.62,.43),paper*1.12,info.w);
+  float root=1.-smoothstep(-.12,.51,local.y+.10*a.b+.057*b.z);
+  vec3 dark=mix(vec3(.247,.174,.13),vec3(.403,.446,.155),sat(.5+a.g+.51*c.g));
+  paper=mix(paper,dark+.097*d.g,.81*root);
+  vec3 dx=dFdx(P),dy=dFdy(P),U=cross(dy,n),V=cross(n,dx);
+  float det=dot(dx,U);
+  vec3 grad=sign(det)*(dFdx(lenticel)*U+dFdy(lenticel)*V)/max(abs(det),1.e-10);
+  vec3 m=normalize(n-.00121*grad*age+.056*c+.069*d+.045*flake.r);
+  float up=sat(.65+.35*m.y);
+  vec3 env=mix(vec3(.61,.54,.441),vec3(.809,.895,.975),up);
+  float rim=sat(dot(m,vec3(-.42,.58,.7)));
+  vec3 illum=env+vec3(.69,.56,.39)*sat(dot(m,sun))*lit+vec3(.22,.193,.154)*rim;
+  float gloss=pow(sat(dot(normalize(sun-ray),m)),23.)*lit;
+  vec3 col=(paper*illum+.09*gloss)*(.55+.45*smoothstep(-.03,.34,local.y));
+  return mix(col,1.-.183*exp(-max(col-.817,0.)/.183),step(.817,col));
+}
+vec4 foliage(vec3 n,vec3 ray,float lit,float dist){
+  vec4 tex=texture(blade,info.xy,-.47);
+  float threshold=mix(.48,.22,smoothstep(2.,16.,dist));
+  if(tex.a<threshold)discard;
+  float back=step(0.,dot(n,ray));
+  vec3 N=back>.5?-n:n;
+  float direct=dot(N,sun);
+  float through=sat(-direct)*(.56+.44*sat(dot(sun,ray)));
+  vec3 green=tex.rgb*info.z;
+  green=mix(green,green*vec3(.97,1.,1.24)+vec3(.046,.064,.059),back);
+  float skyLight=sat(.47+.37*n.y);
+  vec3 env=mix(vec3(.49,.56,.64),vec3(.746,.84,.87),skyLight);
+  float edge=pow(1.-sat(dot(N,-ray)),4.);
+  vec3 sunlit=vec3(1.,.884,.57)*sat(direct)+vec3(1.21,1.02,.32)*through;
+  float sunAmount=.29+.71*lit;
+  vec3 color=green*(env+sunlit*sunAmount);
+  float reflection=pow(sat(dot(normalize(sun-ray),N)),33.);
+  color+=vec3(.235,.259,.216)*(reflection*lit+edge*.22);
+  return vec4(air(color,ray,dist),smoothstep(threshold-.01,threshold+.13,tex.a));
 }
 vec3 timber(inout vec3 n){
   vec3 p=vec3(info.x*2.6,info.y*28.,info.w*18.);
@@ -151,6 +234,8 @@ void main(){
   float dist=length(v),ao=1.,sunlit=light(P),spec=0.,alpha=1.;
   vec3 c;
   bool green=kind==2||kind==3;
+  if(kind==7){outColor=vec4(air(silverBirch(n,ray,sunlit),ray,dist),1.);return;}
+  if(kind==8){outColor=foliage(n,ray,sunlit,dist);return;}
   if(green){
     vec4 t=texture(leaves,info.xy,-.43);
     float threshold=mix(.34,.147,smoothstep(1.5,22.,dist));
@@ -178,13 +263,13 @@ void main(){
     c=timber(n)*info.w*1.12;
     ao=.62+.38*smoothstep(.02,.49,local.y);
     spec=info.z>2.5?.32:.165;
+  }else if(kind==5){
+    outColor=vec4(air(quartzRock(local,n,ray,sunlit),ray,dist),1.);
+    return;
   }else{
-    if(kind==5)c=mineral(n,local);
-    else{
-      vec3 a=noise3(P*4.),b=noise3(P*34.),d=noise3(P*157.);
-      c=mix(vec3(.41,.436,.451),vec3(.61,.531,.40),sat(a.y+.43*b.x+.04))+.088*b.g+.115*d.g;
-      n=normalize(n+.088*b+.09*d);
-    }
+    vec3 a=noise3(P*4.),b=noise3(P*34.),d=noise3(P*157.);
+    c=mix(vec3(.41,.436,.451),vec3(.61,.531,.40),sat(a.y+.43*b.x+.04))+.088*b.g+.115*d.g;
+    n=normalize(n+.088*b+.09*d);
     ao=.49+.51*smoothstep(-.13,.52,local.y);
     float wet=1.-smoothstep(.0,.145,P.y);
     spec=.12+.52*wet;
@@ -265,5 +350,36 @@ void main(){
   c+=.124*fringe;
   outColor=vec4(c,a);
 }`;
-  return {vert,depth,frag,screen,horizon,surface,water};
+  // A shallow depth of field for specimen views only. Far samples cannot
+  // gather near colour and paint a green halo over the lake behind the twig.
+  const lensBlur=pre+`
+in vec2 clip;
+uniform sampler2D photograph;
+uniform highp sampler2D distances;
+uniform vec2 resolution;
+uniform float focus;
+out vec4 outColor;
+float blurAt(vec2 uv){
+  float invZ=(1.0003-texture(distances,uv).r)/.0345;
+  return smoothstep(.055,.97,abs(1.-focus*invZ));
+}
+void main(){
+  vec2 uv=clip*.5+.5;
+  float b=blurAt(uv);
+  float aperture=focus<.51?.031:focus<1.?.016:.009;
+  vec3 sum=texture(photograph,uv).rgb;float mass=1.;
+  if(b>.003){
+    vec2 radius=aperture*b*resolution.y/resolution;
+    vec2 d=vec2(.62,.7846);
+    for(int i=0;i<22;i++){
+      d=mat2(-.73737,.67549,-.67549,-.73737)*d;
+      vec2 q=uv+d*radius*sqrt((float(i)+.5)/22.);
+      float weight=smoothstep(-.43,.02,blurAt(q)-b);
+      vec3 color=textureLod(photograph,q,max(0.,log2(radius.y*resolution.y*.23))).rgb;
+      sum+=color*weight;mass+=weight;
+    }
+  }
+  outColor=vec4(sum/mass,1.);
+}`;
+  return {vert,depth,frag,screen,horizon,surface,water,lensBlur};
 })();

@@ -7,14 +7,16 @@
   <meta name="description" content="白い筋のある岩に、湖を一周してもう一度会いに行く。ブラウザで歩く、山の湖畔。">
   <title>湖を一周する · Petite Tomatoes 02</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23e44a2e'/%3E%3Cpath fill='%23293123' d='M5 6l8 1L17 0l1 6 10 1-8 3 3 5-7-3-7 3 3-5z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="lake.css">
+  <link rel="stylesheet" href="lake.css?v=3">
   <script defer src="../generator.js?v=2"></script>
-  <script defer src="world.js"></script>
-  <script defer src="forest.js"></script>
-  <script defer src="scene.js"></script>
-  <script defer src="renderer.js"></script>
+  <script defer src="../shaders.js?v=3"></script>
+  <script defer src="birch.js?v=3"></script>
+  <script defer src="world.js?v=3"></script>
+  <script defer src="forest.js?v=3"></script>
+  <script defer src="scene.js?v=3"></script>
+  <script defer src="renderer.js?v=3"></script>
   <script defer src="ambience.js"></script>
-  <script defer src="walk.js"></script>
+  <script defer src="walk.js?v=3"></script>
 </head>
 <body class="loading">
   <canvas id="lake" tabindex="0" aria-label="湖畔の散歩。ドラッグで見回す。W A S D で歩く。E で座る。H で操作を非表示にする。"></canvas>
@@ -46,6 +48,17 @@
       <svg viewBox="0 0 24 24"><path d="M4 5h16v5H4zm-2 8h20v3H2zm4-3v3m12-3v3M5 16v4m14-4v4"/></svg>
       <span>座る</span>
     </button>
+    <button data-view="4" id="observe" title="白樺と岩を観察する（5）">
+      <svg viewBox="0 0 24 24"><path d="M5 18C1 5 13 7 20 3c1 12-4 18-13 15m-4 3L15 9"/></svg>
+      <span>木を見る</span>
+    </button>
+  </div>
+  <div id="study" role="group" aria-label="標本を観察する" class="glass hud" hidden>
+    <button data-view="4" title="白樺（5）">木</button>
+    <button data-view="5" title="樹皮（6）">幹</button>
+    <button data-view="6" title="枝先（7）">葉</button>
+    <button data-view="3" title="石英脈のある岩（4）">岩</button>
+    <button data-view="0" title="出発点に戻る（1）">散歩に戻る</button>
   </div>
   <dialog id="info" aria-labelledby="title">
     <div class="heading"><h1 id="title">湖畔を歩く</h1><button id="close" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -59,10 +72,17 @@
     <div id="views">
       <button data-view="0">1 出発点</button><button data-view="1">2 林</button>
       <button data-view="2">3 対岸</button><button data-view="3">4 岩</button>
+      <button data-view="4">5 木</button><button data-view="5">6 幹</button><button data-view="6">7 葉</button>
     </div>
     <section>
-      <h2>実験 02　白い筋のある岩</h2>
-      <p>岩から8 mを超えると細部を手放し、6 m以内に戻ると、同じ種から作り直します。対岸と岩を行き来して、初回の形と比べてみてください。</p>
+      <h2>ベンチの隣のシラカバ</h2>
+      <p>幹にある横筋と、枝が落ちた跡の黒い山形を探してみてください。枝先では、短い枝に並ぶ二枚の葉と縁の細かなギザギザが見えます。歩き出すと観察を終えます。</p>
+      <dl>
+        <dt>幹まで・細部</dt><dd id="treeState"></dd>
+        <dt>初回との比較</dt><dd id="treeMatch"></dd>
+      </dl>
+      <h2>白い筋のある岩</h2>
+      <p>木と岩はそれぞれ8 mを超えて離れると細部を手放し、6 m以内に戻ると同じ種から作り直します。</p>
       <dl>
         <dt>岩まで</dt><dd id="distance"></dd>
         <dt>細部</dt><dd id="state"></dd>

@@ -69,7 +69,7 @@ globalThis.LakeMeshes = function(w) {
     }
   }
   for(let type=0;type<6;type++){
-    const rand=w.stream(100+type),trees=w.trees.filter(t=>t.type===type);
+    const rand=w.stream(100+type),trees=w.trees.filter(t=>t.type===type&&t!==w.birch);
     const ins=pack(trees),v=[],f=[],b=[],g=[],birch=type>=4;
     const lean=rand(-.048,.048),root=birch?.012:.017;
     stem(b,g,[0,-.05,0],[lean,.88,0],root,.0028,10,birch?1:0);
@@ -165,5 +165,6 @@ globalThis.LakeMeshes = function(w) {
     }
   }
   add(6,v,f,[a.x,a.y,a.z,1,C(a.yaw),S(a.yaw),1,1]);
+  batches.push(...Birch(w.seed,w.birch,false).batches);
   return {batches,specimen,soil};
 };

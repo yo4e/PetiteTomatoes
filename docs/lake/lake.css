@@ -18,15 +18,15 @@ button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linejoin:
 button:focus-visible,a:focus-visible{outline:2px solid #8ee6ff;outline-offset:2px}
 button[aria-pressed=false] .on,button[aria-pressed=true] .off{display:none}
 button[disabled]{opacity:.62;cursor:progress}
-.tools,#dock{display:flex;padding:3px;align-items:center;pointer-events:auto}
+.tools,#dock,#study{display:flex;padding:3px;align-items:center;pointer-events:auto}
 .quiet .tools,.loading .tools{pointer-events:none}
 .tools button,#close{width:40px;height:40px}
-#dock,#note{bottom:max(calc(env(safe-area-inset-bottom) + 14px),4.4vh);left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 3px #19251670}
-#dock{font-size:14px;letter-spacing:.04em;font-weight:600}
-#dock button{padding:0 21px;min-height:44px}
+#dock,#note,#study{bottom:max(calc(env(safe-area-inset-bottom) + 14px),4.4vh);left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 1px 3px #19251670}
+#dock,#study{font-size:14px;letter-spacing:.04em;font-weight:600}
+#dock button{padding:0 16px;min-height:44px}
 #lap svg{width:18px;fill:currentColor}
-#sit{position:relative}
-#lap:not([hidden])+#sit:before{position:absolute;content:"";width:1px;height:18px;left:0;background:#ffffff4d}
+#sit,#observe{position:relative}
+#lap:not([hidden])+#sit:before,#observe:before{position:absolute;content:"";width:1px;height:18px;left:0;background:#ffffff4d}
 #note{bottom:calc(max(calc(env(safe-area-inset-bottom) + 14px),4.4vh) + 66px);padding:9px 16px;opacity:0;pointer-events:none;font-size:13px;max-width:95vw;white-space:normal;text-align:center}
 #note.show{opacity:1}
 #stick,#stick i{width:100px;height:100px;border:1px solid #fffa;background:#09252e38;border-radius:50%;pointer-events:none}
@@ -43,7 +43,7 @@ p{margin:8px 0 13px}
 .tips>div{gap:12px;align-items:start}
 .tips b{flex:none;font-weight:550}
 .tips span{text-align:right}
-#views{margin:14px 0 20px;gap:5px}
+#views{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;margin:14px 0 20px;gap:5px}
 #views button,#hide{padding:9px 0;background:#e5ebe4;font-size:13px;line-height:1.5;flex:1}
 section{border-top:1px solid #ced9d2;padding-top:16px}
 dl{display:grid;grid-template-columns:auto 1fr;background:#e9eee7;padding:9px 14px;border-radius:12px;font-variant-numeric:tabular-nums}
@@ -56,3 +56,9 @@ footer{font-size:13px;gap:16px}
 @media(hover:hover){.glass button:hover{background:#fff2}dialog button:hover{filter:brightness(.92)}}
 @media(max-width:560px){.brand span,#expand{display:none}.brand{gap:5px}.tools button{width:38px;height:38px}dialog{padding:15px 17px}footer{gap:8px}#hide{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#study button{min-width:47px;min-height:43px}
+#study button:last-child{padding:0 15px;font-size:13px}
+#study button[aria-pressed=true]{background:#f8f8ef;color:#193730;text-shadow:none}
+dl+h2{margin-top:16px}
+@media(max-width:410px){#dock button{padding:0 11px;gap:5px}#dock,#study{font-size:13px}#study button{min-width:42px}#study button:last-child{padding:0 10px}}

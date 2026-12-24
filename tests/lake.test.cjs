@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 require('../docs/generator.js');
 require('../docs/lake/world.js');
+require('../docs/lake/birch.js');
 require('../docs/lake/forest.js');
 const { LakeWorld, LakeMeshes } = globalThis;
 const world = LakeWorld();
@@ -21,8 +22,8 @@ test('Revisiting a seed restores terrain, scenery and collision geometry', () =>
   assert.notDeepStrictEqual(sample(other), original);
 });
 
-test('All four viewpoints are walkable, with obstacles and deep water excluded', () => {
-  assert.equal(world.views.length, 4);
+test('All seven viewpoints are walkable, with obstacles and deep water excluded', () => {
+  assert.equal(world.views.length, 7);
   for (const [i, {x, y, z, yaw, pitch}] of world.views.entries()) {
     assert.ok([x, y, z, yaw, pitch].every(Number.isFinite));
     assert.ok(y > world.height(x, z));
@@ -60,7 +61,7 @@ test('A full lap stays dry and unobstructed at 4,096 points', t => {
 test('Mesh indices, normals and instance transforms match the lake renderer', () => {
   const { batches, soil } = LakeMeshes(world);
   assert.equal(soil.byteLength, 512 * 512 * 4);
-  const counts = Array(7).fill(0);
+  const counts = Array(9).fill(0);
   for (const {kind, data, faces, instances} of batches) {
     const stride = kind === 4 || kind === 5 ? 6 : 10;
     const n = data.length / stride;
@@ -85,18 +86,18 @@ test('Mesh indices, normals and instance transforms match the lake renderer', ()
     }
     counts[kind] += instances.length / 8;
   }
-  assert.deepStrictEqual(counts, [1, world.trees.length, world.trees.length,
-    world.tufts.length, world.stones.length, 1, 1]);
+  assert.deepStrictEqual(counts, [1, world.trees.length-1, world.trees.length-1,
+    world.tufts.length, world.stones.length, 1, 1, 1, 1]);
 });
 
-test('Lake files plus the shared generator stay within 1,000,000 bytes', t => {
+test('Lake files plus the shared generator and shaders stay within 1,000,000 bytes', t => {
   const docs = path.join(__dirname, '..', 'docs');
   function bytes(file) {
     const stat = fs.statSync(file);
     if (!stat.isDirectory()) return stat.size;
     return fs.readdirSync(file).reduce((sum, name) => sum + bytes(path.join(file, name)), 0);
   }
-  const total = bytes(path.join(docs, 'lake')) + bytes(path.join(docs, 'generator.js'));
+  const total = bytes(path.join(docs, 'lake')) + bytes(path.join(docs, 'generator.js')) + bytes(path.join(docs, 'shaders.js'));
   t.diagnostic(total + ' bytes');
   assert.ok(total <= 1_000_000, total + ' bytes');
 });
@@ -175,4 +176,51 @@ test('The submerged shelf permits a full circle around the quartz seam', () => {
     if(world.height(x,z)<=.015)wet++;
   }
   assert.ok(wet>0&&wet<360);
+});
+
+test('Birch and rock detail are released and rebuilt independently on one lap', t => {
+  const reports=[];
+  const channel={postMessage({seed,tree}) {this.onmessage({data:birchSpecimen(seed,tree)});}};
+  const display={detail(m){
+    reports.push(m?.signature);
+    if(!m)return;
+    for(const {data,faces} of m.batches){
+      assert.ok(data.every(Number.isFinite));
+      assert.ok(faces.every(i=>i<data.length/10));
+    }
+  }};
+  const tree=LakeDetail(display,()=>channel,{seed:world.seed,tree:world.birch});
+  const events=[];
+  const walk=LakeWalk(world,on=>events.push(['rock',on]),false,on=>{
+    events.push(['birch',on]);tree.change(on);
+  });
+  walk.lap();
+  for(let i=0;walk.moving&&i<2500;i++)walk.update(1/30);
+  assert.ok(!walk.moving);
+  assert.deepEqual(events,[['birch',true],['rock',true],['birch',false],['rock',false],['birch',true],['rock',true]]);
+  assert.ok(reports[0]);
+  assert.deepEqual(reports,[reports[0],undefined,reports[0]]);
+  assert.match(tree.report().count,/^一致/);
+  t.diagnostic('birch vertex/index signatures '+reports[0]);
+});
+
+test('The leaf and bark cameras return to the walking lens when leaving a specimen', () => {
+  const w=LakeWalk(world,()=>{});
+  for(const view of [3,5,6]){
+    w.jump(view);
+    assert.ok(w.cam.zoom>1 && w.cam.focus>0);
+    w.update(.02,0,-1);
+    assert.equal(w.view,-1);assert.equal(w.cam.zoom,1);assert.equal(w.cam.focus,0);
+    w.jump(view);w.jump(0);
+    assert.equal(w.cam.zoom,1);assert.equal(w.cam.focus,0);
+  }
+});
+
+test('Studio and lake use the same mineral surface, including fractures and quartz', () => {
+  require('../docs/shaders.js');
+  require('../docs/lake/scene.js');
+  for(const source of [StoneShaders.mineral.surface,StoneShaders.mineral.joint]){
+    assert.ok(source.length>200);
+    assert.ok(StoneShaders.frag.includes(source)&&LakeShaders.frag.includes(source));
+  }
 });
