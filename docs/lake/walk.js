@@ -167,12 +167,16 @@ if(typeof document!=='undefined') (async()=>{
     return im.decode().then(()=>im);
   }
   try{
-    const images=await Promise.all(['sky','atlas','bark','leaf'].map(readImage));
-    const world=LakeWorld(),renderer=LakeRenderer(canvas,world,...images);
+    const white=new URLSearchParams(location.search).get('forest')!=='mixed';
+    const images=await Promise.all(['sky',white?'birches':'atlas','bark','leaf'].map(readImage));
+    const world=LakeWorld(20261224,white),renderer=LakeRenderer(canvas,world,...images);
     images.length=0;
     const detail=LakeDetail(renderer,()=>new Worker('../generator.js?v=2'));
-    const tree=LakeDetail({detail:renderer.birch},()=>new Worker('birch.js?v=3'),
+    const tree=LakeDetail({detail:renderer.birch},()=>new Worker('birch.js?v=4'),
       {seed:world.seed,tree:world.birch},()=>birchSpecimen(world.seed,world.birch));
+    const neighbor=white?LakeNeighbor(world,renderer):null;
+    el('stand').textContent=white?'白樺林　'+world.trees.length+' 本・'+new Set(world.trees.map(t=>t.seed)).size+' シード':'混交林　'+world.trees.length+' 本';
+    el('swap').textContent=white?'混交林に切り替える':'白樺林に切り替える';
     const walk=LakeWalk(world,detail.change,matchMedia('(prefers-reduced-motion: reduce)').matches,tree.change);
     const {cam}=walk,sound=LakeAmbience(world);
     const names=['start','grove','across','rock','birch','bark','leaf'];
@@ -191,7 +195,11 @@ if(typeof document!=='undefined') (async()=>{
       seat.title=walk.seated?'立つ（E）':'ベンチに座る（E）';
     }
     function stats(){
-      const r=detail.report(),t=tree.report();
+      const r=detail.report(),t=tree.report(),nearby=neighbor?.report();
+      el('treeBytes').textContent='木の形状データ　'+(renderer.treeBytes()/1e6).toFixed(2)+' MB（描画用・画像を除く）';
+      el('seed').textContent=nearby?'近くの白樺のシード　'+nearby.seed:
+        white?'近くの一本を選んで、枝先まで生成します。':'ベンチのそばに観察用の白樺があります。';
+      el('swap').href='?forest='+(white?'mixed':'birch')+'#'+names[Math.max(0,walk.view)];
       el('treeState').textContent=walk.trunkDistance().toFixed(1)+' m　'+t.state;
       el('treeMatch').textContent=t.count;
       el('distance').textContent=walk.distance().toFixed(1)+' m';
@@ -308,6 +316,7 @@ if(typeof document!=='undefined') (async()=>{
         const yaw=pressed('arrowright')-pressed('arrowleft');
         if(yaw)walk.look(1.6*dt*yaw,0);
         const {step,finished}=walk.update(dt,f,r,keys.has('shift'));
+        neighbor?.update(cam);
         if(finished)say('湖を一周しました　約'+Math.round(walk.walkingDistance)+' m',3300);
         if(near!==walk.canSit()||active!==walk.moving||prior!==walk.view){controls();near=walk.canSit();}
         if(panel.open&&now-stamp>200){stats();stamp=now;}

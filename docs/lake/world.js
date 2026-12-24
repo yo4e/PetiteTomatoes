@@ -1,5 +1,5 @@
 // World-space metres. +Y up, the first view faces north (-Z).
-globalThis.LakeWorld = function LakeWorld(seed=20261224) {
+globalThis.LakeWorld = function LakeWorld(seed=20261224,allBirch=false) {
   const {cos:C,sin:S,hypot:H,PI}=Math;
   const tau=2*PI, clamp=x=>Math.min(1,Math.max(0,x));
   const ramp=(l,h,x)=>{const t=clamp((x-l)/(h-l));return t*t*(3-2*t);};
@@ -137,6 +137,18 @@ globalThis.LakeWorld = function LakeWorld(seed=20261224) {
     observe(-4.87,18.06,.415,.287),
     observe(-4.48,16.34,.254,-.204,1.42,.677),
     observe(-3.185,16.95,0,-.078,3.74,.40)];
-  return {height,polar,point,trail,shore,noise,seed,stream,trees,stones,tufts,bench,specimen,birch,
+  // Root coordinates in centimetres. XOR with the landmark keeps the original
+  // tree exactly as it was. An odd multiplier permutes the 32-bit keys.
+  if(allBirch){
+    views[1].yaw=.73;
+    const key=t=>(Math.round(t.x*100)<<16)|(Math.round(t.z*100)&65535);
+    const base=key(birch);
+    for(const t of trees){
+      t.type=6;
+      t.seed=(seed^Math.imul(key(t)^base,0x9e3779b9))>>>0;
+      t.individual=t!==birch;
+    }
+  }
+  return {allBirch,height,polar,point,trail,shore,noise,seed,stream,trees,stones,tufts,bench,specimen,birch,
     onBench,canStand,obstacles,views,start,cameraAt};
 };

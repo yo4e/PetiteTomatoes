@@ -1,7 +1,49 @@
 // Betula platyphylla var. japonica. All coordinates in metres relative to the root collar.
 // Keep the branching decisions independent of mesh resolution, including the terminal shoots.
+// Both the distant stand and the specimen use the very same trunk and boughs.
+// The reference tree beside the bench retains the exact original measurements.
+globalThis.BirchForm=function BirchForm(seed,tree){
+  const {sin:S,cos:C,PI}=Math;
+  const form=(k,lo,hi,original)=>tree.individual?lo+(hi-lo)*RockRecipe.sample(seed,13000+k):original;
+  const stature=tree.individual?Math.max(.61,Math.min(1.66,tree.h/8.4))*form(5,.9,1.11):1;
+  const spread=form(4,.74,1.22,1)*Math.sqrt(stature);
+  const taper=form(7,.78,1.15,1)*Math.sqrt(stature);
+  const lean=form(1,-.147,.107,0),turn=form(9,-PI,PI,0),lift=form(3,-.32,.47,0);
+  const lowHeight=form(2,2.02,3.36,2.03),first=form(6,1.97,3.38,2.23);
+  function axis(y){
+    return [lean*y*(.64+.41*y/8.38)+.031*y-.046*S(y*1.58)+.061*S(y*.47),y*stature,.019*S(2.9*y)+.026*S(y*1.3)-.019*y];
+  }
+  function radius(y){
+    return taper*(.175*Math.pow(Math.max(.001,1-y/8.38),.75)+.106*Math.exp(-Math.max(0,y)*4.4));
+  }
+  function habit(p){
+    if(!tree.individual)return p;
+    const x=p[0]-.101,z=p[2]+.073,o=axis(lowHeight);
+    return [o[0]+(x*C(turn)-z*S(turn))*spread,o[1]+(p[1]-2.03)*stature+lift*x*.63,
+      o[2]+(z*C(turn)+x*S(turn))*spread];
+  }
+  const main=[axis(lowHeight),...[[.25,2.15,.125],[.46,2.21,.23],[.69,2.25,.41],[.88,2.22,.48],[1.07,2.15,.59],[1.32,2.12,.61]].map(habit)];
+  function bough(j){
+    // The original sequence used 15 × 59 samples for the low sprays, then
+    // 18 for each bough and 6 × (3 + 6 × 59) for its terminal shoots.
+    let cursor=885+2160*j;
+    const rand=(a,b)=>a+(b-a)*RockRecipe.sample(seed^36992,cursor++);
+    const y=tree.individual?first+(7.97-first)*j/28:2.23+.205*j;
+    const a=2.4*j+1.94+turn+rand(-.36,.36);
+    const extent=spread*(.32+1.81*(1-((y-3.52)/5.13)**2))*rand(.68,1.12);
+    const rise=rand(.52,1.32)*(j>23?.72:1)*stature+lift*extent;
+    const p=axis(y),points=[p],dir=rand(-.4,.4);
+    for(let k=1;k<=7;k++){
+      const t=k/7,angle=a+t*dir+rand(-.043,.043);
+      points.push([p[0]+extent*t*C(angle),p[1]+(rise*t+S(t*PI)*.154+rand(-.06,.06)),p[2]+extent*t*S(angle)]);
+    }
+    return {points,a,dir,extent,cursor};
+  }
+  return {axis,radius,habit,main,bough,stature,taper,lean};
+};
 globalThis.Birch=function Birch(seed,tree,fine){
   const {sin:S,cos:C,hypot:H,abs:A,PI,pow}=Math,tau=2*PI;
+  const {axis,radius,habit,main,bough}=BirchForm(seed,tree);
   let cursor=0;
   const rand=(a=0,b=1)=>a+(b-a)*RockRecipe.sample(seed^36992,cursor++);
   const plus=(a,b,k=1)=>[a[0]+k*b[0],a[1]+k*b[1],a[2]+k*b[2]];
@@ -12,7 +54,7 @@ globalThis.Birch=function Birch(seed,tree,fine){
   const mix=(a,b,t)=>plus(a,sub(b,a),t);
   const rad=(a,l,h=0)=>[l*C(a),h,l*S(a)];
   const up=[0,1,0],front=[0,0,1];
-  const batches=[],instances=Float32Array.of(tree.x,tree.y+.1,tree.z,1,1,0,1,1);
+  const batches=[],instances=Float32Array.of(tree.x,tree.y+.1,tree.z,tree.individual?tree.a/tau:1,1,0,1,1);
   // Write directly into packed arrays. In particular don't retain a second,
   // double-precision copy of the whole crown while uploading a nearby tree.
   function stream(Type,capacity){
@@ -71,12 +113,6 @@ globalThis.Birch=function Birch(seed,tree,fine){
     }
   }
   // Fluted base, a slight sweep towards the opening in the canopy, and old branch collars.
-  function axis(y){
-    return [.031*y-.046*S(y*1.58)+.061*S(y*.47),y,.019*S(2.9*y)+.026*S(y*1.3)-.019*y];
-  }
-  function radius(y){
-    return .175*pow(Math.max(.001,1-y/8.38),.75)+.106*Math.exp(-Math.max(0,y)*4.4);
-  }
   const scars=[[.224,1.39,.071],[.365,1.78,.051],[.127,.72,.056],[.52,1.05,.045],
     [.77,1.62,.058],[.59,2.56,.067],[.295,2.88,.086],[.82,.63,.075],[.003,1.88,.032]];
   function trunk(u,y){
@@ -174,28 +210,27 @@ globalThis.Birch=function Birch(seed,tree,fine){
     }
     if(fine||p[1]<2.5)tube(nodes,.0024,.00056,3);
   }
-  const main=[axis(2.03),[.25,2.15,.125],[.46,2.21,.23],[.69,2.25,.41],[.88,2.22,.48],[1.07,2.15,.59],[1.32,2.12,.61]];
+
   tube(curve(main),.043,.004,fine?16:6);
-  const low=[[.88,2.22,.48],[1.02,2.10,.73],[1.09,1.98,.81],[1.15,1.80,.95],[1.21,1.718,.97]];
+  const low=[[.88,2.22,.48],[1.02,2.10,.73],[1.09,1.98,.81],[1.15,1.80,.95],[1.21,1.718,.97]].map(habit);
   tube(curve(low),.012,.0029,fine?11:4);
   for(let j=0;j<15;j++){
     const p=j<10?main[2+j%5]:low[j%3];
     spray(p,rand(-1.15,1.68),rand(-.79,.56),rand(.19,.39),7);
   }
   // Offshoots of the first main bough, behind the observation twig.
-  const next=cursor;cursor=1000000;
+  cursor=1000000;
   for(let i=0;i<6;i++){
     const p=main[2+i%4],angle=rand(-1.68,.51),q=plus(p,rad(angle,rand(.3,.49),rand(-.17,.25)));
     tube([p,plus(mix(p,q,.5),up,.048),q],.006,.0018,5);
     for(let j=0;j<5;j++)spray(q,angle+rand(-1.6,1.5),rand(-.86,.88),rand(.21,.46),7);
   }
-  cursor=next;
   // End of the low lateral, within arm's reach of the path.
   const node=[1.254,1.636,1.009];
-  const end=[low[4],[1.231,1.68,.99],[1.227,1.654,1.001],node,[1.287,1.65,1.008],[1.327,1.623,1.002],[1.368,1.61,.997]];
+  const end=[low[4],...[[1.231,1.68,.99],[1.227,1.654,1.001],node,[1.287,1.65,1.008],[1.327,1.623,1.002],[1.368,1.61,.997]].map(habit)];
   tube(curve(end),.00265,.0007,fine?10:3);
-  const shoot=[1.255,1.628,1.014];
-  tube([node,shoot],.0018,.0012,fine?9:3);
+  const shoot=habit([1.255,1.628,1.014]);
+  tube([end[3],shoot],.0018,.0012,fine?9:3);
   // Enlarged nodes, axillary buds and bud scales on this year's brown twig.
   for(let i=1;i<end.length;i++){
     const p=end[i],j=i%2?1:-1;
@@ -217,14 +252,8 @@ globalThis.Birch=function Birch(seed,tree,fine){
   blade(end[6],[.71,.15,-.5],[.68,.73,.3],.064,.049,.83,true);
   // Asymmetric lateral crowns, on gently curving whips with dark terminal wood.
   for(let j=0;j<29;j++){
-    const y=2.23+.205*j,a=2.4*j+1.94+rand(-.36,.36);
-    const extent=(.32+1.81*(1-((y-3.52)/5.13)**2))*rand(.68,1.12);
-    const rise=rand(.52,1.32)*(j>23?.72:1);
-    const points=[axis(y)],dir=rand(-.4,.4);
-    for(let k=1;k<=7;k++){
-      const t=k/7;
-      points.push(plus(points[0],rad(a+t*dir+rand(-.043,.043),extent*t,rise*t+S(t*PI)*.154+rand(-.06,.06))));
-    }
+    const {points,extent,a,dir,cursor:shoots}=bough(j);
+    cursor=shoots;
     tube(curve(points),.025*extent,.002,fine?9:4);
     for(let k=2;k<=7;k++){
       const p=points[k],A=a+dir*k/7+rand(.49,1.54)*(k%2?1:-1);

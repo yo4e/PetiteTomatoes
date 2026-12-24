@@ -68,7 +68,8 @@ globalThis.LakeMeshes = function(w) {
       if(j)quad(f,base+2*(j-1));
     }
   }
-  for(let type=0;type<6;type++){
+  if(w.allBirch)batches.push(...BirchGrove(w));
+  else for(let type=0;type<6;type++){
     const rand=w.stream(100+type),trees=w.trees.filter(t=>t.type===type&&t!==w.birch);
     const ins=pack(trees),v=[],f=[],b=[],g=[],birch=type>=4;
     const lean=rand(-.048,.048),root=birch?.012:.017;

@@ -6,6 +6,7 @@ const path = require('node:path');
 require('../docs/generator.js');
 require('../docs/lake/world.js');
 require('../docs/lake/birch.js');
+require('../docs/lake/grove.js');
 require('../docs/lake/forest.js');
 const { LakeWorld, LakeMeshes } = globalThis;
 const world = LakeWorld();
@@ -90,7 +91,7 @@ test('Mesh indices, normals and instance transforms match the lake renderer', ()
     world.tufts.length, world.stones.length, 1, 1, 1, 1]);
 });
 
-test('Lake files plus the shared generator and shaders stay within 1,000,000 bytes', t => {
+test('The two selectable lake payloads each fit within 1,000,000 bytes', t => {
   const docs = path.join(__dirname, '..', 'docs');
   function bytes(file) {
     const stat = fs.statSync(file);
@@ -98,8 +99,14 @@ test('Lake files plus the shared generator and shaders stay within 1,000,000 byt
     return fs.readdirSync(file).reduce((sum, name) => sum + bytes(path.join(file, name)), 0);
   }
   const total = bytes(path.join(docs, 'lake')) + bytes(path.join(docs, 'generator.js')) + bytes(path.join(docs, 'shaders.js'));
-  t.diagnostic(total + ' bytes');
-  assert.ok(total <= 1_000_000, total + ' bytes');
+  // Each route fetches exactly one of the two mutually exclusive atlases.
+  const walk = fs.readFileSync(path.join(docs, 'lake', 'walk.js'), 'utf8');
+  assert.ok(walk.includes("white?'birches':'atlas'"));
+  for (const [mode,unused] of [['birch','atlas.webp'],['mixed','birches.webp']]) {
+    const size = total - bytes(path.join(docs, 'lake', unused));
+    t.diagnostic(mode+' '+size+' bytes');
+    assert.ok(size <= 1_000_000);
+  }
 });
 
 require('../docs/lake/walk.js');

@@ -30,15 +30,19 @@ Petite Tomatoes は、ごく少ないデータから、必要な場所に必要�
 
 ## 実験 02　湖を一周して、同じ岩に会いに行く
 
-[**ブラウザで湖畔を歩く**](https://yo4e.github.io/PetiteTomatoes/lake/)　·　WebGL 2　·　音源を除く配信ファイル合計 **913,730 バイト**（圧縮前）
+[**ブラウザで湖畔を歩く**](https://yo4e.github.io/PetiteTomatoes/lake/)　·　WebGL 2　·　音源を除く配信ファイル合計 **884,760 バイト**（圧縮前）
 
-[![背の高い木々と雪の峰を映す湖。岸の左に木のベンチ、右に白い筋のある岩](media/lake.webp)](https://yo4e.github.io/PetiteTomatoes/lake/)
+[![白樺の間を縫う小道。枝の向こうに湖が見える](media/grove.webp)](https://yo4e.github.io/PetiteTomatoes/lake/?forest=birch#grove)
+
+[**白樺林から始める**](https://yo4e.github.io/PetiteTomatoes/lake/?forest=birch#grove)　·　[以前の混交林を歩く](https://yo4e.github.io/PetiteTomatoes/lake/?forest=mixed)
+
+湖を囲む **476 本すべて**をシラカバにしました。シードは 476 通り。道沿いで気に入った一本があれば、幹に近づいて右上の ⓘ を開いてみてください。近くで枝先まで生成した木のシードと、林の描画に使う形状データの量がわかります。
 
 [**シラカバを観察する**](https://yo4e.github.io/PetiteTomatoes/lake/#birch)　·　[樹皮](https://yo4e.github.io/PetiteTomatoes/lake/#bark)　·　[葉](https://yo4e.github.io/PetiteTomatoes/lake/#leaf)　·　[石英脈のある岩](https://yo4e.github.io/PetiteTomatoes/lake/#rock)
 
-ベンチの左に一本だけ、枝先まで近寄れる木を育てました。シラカバです。幹の黒い山形を見つけたら、低い枝の先に二枚並んでいる葉を見てください。「木を見る」で観察を始め、歩き出すと普段の視野に戻ります。
+ベンチの左にあるのが、最初に育てた一本です。幹の黒い山形を見つけたら、低い枝の先に二枚並んでいる葉を見てください。「木を見る」で観察を始め、歩き出すと普段の視野に戻ります。
 
-出発点から右手に見えるのが、実験 01 の岩です。「一周する」で約 131 m の小道を歩くと、シラカバと岩の細部はそれぞれ一度メモリから解放され、戻る頃に同じ種から再生成されます。右上の ⓘ で初回との照合結果を確認できます。
+出発点から右手に見えるのが、実験 01 の岩です。「一周する」で約 131 m の小道を歩くと、ベンチの隣のシラカバと岩の細部はそれぞれ一度メモリから解放され、戻る頃に同じ種から再生成されます。右上の ⓘ で初回との照合結果を確認できます。
 
 W A S D で歩き、ドラッグで周りを見渡せます。ベンチに座ると視点が下がります。スピーカーをオンにすると [Stillwater](https://yo4e.github.io/stillwater/) の風、水、足音、鳥の声が加わります（音源は別途約 2.34 MB）。[実験記録](EXPERIMENT_02.md)には再生成する範囲、素材の作り方、容量の内訳をまとめました。
 

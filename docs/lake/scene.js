@@ -42,7 +42,35 @@ void main(){
   info=param;
   if(kind==5)info.xy=size.xy;
   tint=origin.w;
-  if(kind>=7){
+  if(kind==9){
+    local=vec3(point.x*origin.w+param.y+size.x*param.w,point.y*size.y,point.z*origin.w+param.z);
+    P=origin.xyz+local;
+    N=normal;
+    tint=size.z;
+    info=vec4(param.x,point.y,-1.,0.);
+  }
+  if(kind==10||kind==11){
+    vec3 dir=kind==10?size.xyz-origin.xyz:size.xyz;
+    vec3 Y=normalize(dir);
+    vec3 X=normalize(cross(Y,abs(Y.y)<.98?vec3(0.,1.,0.):vec3(1.,0.,0.)));
+    vec3 Z=cross(X,Y);
+    vec3 offset=X*point.x+Z*point.z;
+    P=origin.xyz+dir*point.y;
+    if(kind==10){
+      float r=mix(origin.w,size.w,point.y);
+      N=offset;
+      P+=offset*r;
+      local=P;
+      info=vec4(param.x,point.y*length(dir),r,1.);
+    }else{
+      P+=offset*length(dir);
+      N=normalize(vec3(0.,.74,0.)+offset+.37*Y);
+      info.xy=(vec2(param.x,1.-param.y)*.98+.01+vec2(abs(size.w-param.z),0.))*.5;
+      float wind=sin(clock*1.85+P.z*.74-P.x*1.01)+.39*sin(clock*3.6+P.y*5.4);
+      P.xz+=vec2(-.038,.02)*param.y*wind;
+    }
+  }
+  if(kind==7||kind==8){
     // Branches and leaf bases follow the same breeze. Only the tips flutter.
     float gust=.64+.24*sin(clock*.64)+.12*cos(clock*1.43);
     float wave=sin(clock*1.85+P.z*.74-P.x*1.01)+.39*sin(clock*3.6+P.x*2.91+P.y*5.4);
@@ -68,6 +96,7 @@ uniform int kind;
 uniform sampler2D leaves,blade;
 in vec4 info;
 void main(){
+  if(kind==11&&texture(leaves,info.xy).a<.22)discard;
   if(kind==8&&texture(blade,info.xy).a<.43)discard;
   if((kind==2||kind==3)&&texture(leaves,info.xy).a<.30)discard;
 }`;
@@ -160,6 +189,7 @@ vec3 silverBirch(vec3 n,vec3 ray,float lit){
   bool trunk=limb<-.5;
   bool peel=limb< -1.5;
   vec2 uv=vec2(info.x,-info.y/2.7);
+  if(trunk)uv.x+=tint-1.;
   if(!trunk)uv.x*=max(.05,limb*5.5);
   vec3 paper=texture(bark,uv,-.31).rgb;
   vec3 a=noise3(local*vec3(13.,6.,13.)),b=noise3(local*vec3(36.,111.,36.));
@@ -177,6 +207,18 @@ vec3 silverBirch(vec3 n,vec3 ray,float lit){
   paper=mix(twig,paper,age);
   if(trunk&&!peel){
     float scar=smoothstep(.015,.28,info.w+.078*b.x+.047*c.z+.041*d.z-.04);
+    if(tint<1.){
+      // Dark arches where a branch was lost. Vary height and aspect per stem.
+      float band=info.y*(2.+tint*.89)+tint*11.;
+      float row=floor(band);
+      float u=abs(fract(uv.x+.382*row)-.5);
+      float scale=fract(.618*row+4.4*tint);
+      float v=fract(band)-.42-.14*scale;
+      float x=u*(10.+3.5*sin(13.*tint+row));
+      float arch=abs(v-.076+x*x*.28);
+      float trace=.04+.061*scale-arch-.087*x+.05*b.x+.035*c.y;
+      scar=max(scar,smoothstep(-.026,.037,max(trace,.21+.19*scale-length(vec2(x,v*5.)))*1.1-.037*(1.-scale)));
+    }
     paper=mix(paper,vec3(.145,.112,.084)+.076*b.x+.052*d.y+.069*c.g+.032*flake.r,scar);
     lenticel-=scar*.55;
   }
@@ -192,6 +234,10 @@ vec3 silverBirch(vec3 n,vec3 ray,float lit){
   vec3 env=mix(vec3(.61,.54,.441),vec3(.809,.895,.975),up);
   float rim=sat(dot(m,vec3(-.42,.58,.7)));
   vec3 illum=env+vec3(.69,.56,.39)*sat(dot(m,sun))*lit+vec3(.22,.193,.154)*rim;
+  if(kind==9||kind==10||tint<1.){
+    float sky=smoothstep(.15,5.7,local.y);
+    illum*=mix(vec3(.61,.68,.72),vec3(.88,.91,.95),max(sky,lit))*(.9+.12*tint);
+  }
   float gloss=pow(sat(dot(normalize(sun-ray),m)),23.)*lit;
   vec3 col=(paper*illum+.09*gloss)*(.55+.45*smoothstep(-.03,.34,local.y));
   return mix(col,1.-.183*exp(-max(col-.817,0.)/.183),step(.817,col));
@@ -233,8 +279,8 @@ void main(){
   vec3 v=P-eye,n=normalize(N),ray=normalize(v);
   float dist=length(v),ao=1.,sunlit=light(P),spec=0.,alpha=1.;
   vec3 c;
-  bool green=kind==2||kind==3;
-  if(kind==7){outColor=vec4(air(silverBirch(n,ray,sunlit),ray,dist),1.);return;}
+  bool green=kind==2||kind==3||kind==11;
+  if(kind==7||kind==9||kind==10){outColor=vec4(air(silverBirch(n,ray,sunlit),ray,dist),1.);return;}
   if(kind==8){outColor=foliage(n,ray,sunlit,dist);return;}
   if(green){
     vec4 t=texture(leaves,info.xy,-.43);
@@ -242,6 +288,7 @@ void main(){
     if(t.a<threshold)discard;
     alpha=smoothstep(threshold-.015,threshold+.17,t.a);
     c=t.rgb*info.w;
+    if(kind==11)c*=vec3(.97,1.02,1.03)+.105*sin(P.y*.84+P.z*.51);
     if(kind==3)c*=mix(vec3(.86,.91,.83),vec3(1.01,.96,.90),sat(tint*2.5-1.83));
     if(kind==2&&info.z<.5)c*=vec3(.737,.835,.88);
     float rim=pow(sat(dot(ray,sun)),4.);

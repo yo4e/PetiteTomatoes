@@ -1,6 +1,7 @@
 // Petite Tomatoes | alpine vegetation atlas
 // Build with C++17 and ImageMagick. Four 512px cutouts, all tips facing up.
 // g++ -O2 -std=c++17 grow.cpp -o grow
+// Add -DWHITE_GROVE to build the two-birch atlas (birches.webp).
 // ./grow | magick -size 1024x1024 -depth 8 rgba:- -quality 84 -define webp:method=6 atlas.webp
 #include <algorithm>
 #include <cmath>
@@ -280,6 +281,78 @@ void publish(int n, Color gain){
     }
     fprintf(stderr,"cell %d rgb %.1f %.1f %.1f, coverage %.3f, clipped %d\n",n,R/s,G/s,B/s,s/(255.*res*res),clipped);
 }
+#ifdef WHITE_GROVE
+// Japanese white birch. Each card spans ~1.25 m. Leaf tips face away from
+// the shoot, with occasional turned leaves showing a paler underside.
+void birchBlade(P stem,double angle,double length,Color c){
+    P d=ray(angle),n=d.perp(),tip=stem+d*length;
+    double width=length*r(.219,.454),curl=r(-.15,.15),fold=r(-.38,.38);
+    P bend=mix(stem,tip,.5)+n*(length*curl);
+    auto edge=[&](double t){
+        return width*pow(1-t,1.02)*pow(t,.24)*1.88*(1+.06*sin(72*t));
+    };
+    for(int i=0;i<length*3;i++){
+        double t=i/(length*3);
+        P p=curve(stem,bend,tip,t);
+        Color base=c*(.89+.24*t);
+        for(int sign:{-1,1})
+            stroke(p,p+n*(edge(t)*sign),.93,.67,base*(.95+fold*sign),base*(1.03+fold*.72*sign));
+    }
+    Color vein=c*1.23+Color{21,9,0};
+    P prev=stem;
+    for(int k=1;k<=6;k++){
+        double t=.115*k;
+        P p=curve(stem,bend,tip,t),q=curve(stem,bend,tip,t+.17);
+        line(prev,p,.7-.062*k,vein);prev=p;
+        for(int sign:{-1,1})
+            stroke(p,q+n*(edge(t+.17)*sign*.92),.40,.18,vein,c*(1+fold*sign));
+    }
+    stroke(prev,tip,.33,.06,vein,c);
+}
+void whiteBirch(bool narrow){
+    Color bark={86,59,38};
+    P root={256,6},bow=narrow?P{206,280}:P{332,224},top=narrow?P{304,465}:P{227,467};
+    bough(root,bow,top,5.1,.78,bark);
+    auto shoot=[&](P base,P ctrl,P tip,double light){
+        bough(base,ctrl,tip,1.68,.46,bark);
+        Color green=mix(Color{76,127,50},Color{137,159,42},r(.1,.91));
+        for(int i=0;i<5;i++){
+            double t=.19+.81*(i+r(.23,1.))/5;
+            P p=curve(base,ctrl,tip,t);
+            P v=mix(ctrl-base,tip-ctrl,t);
+            double a=atan2(v.x,v.y)+(i==4?r(-.52,.52):(i%2?-1:1)*r(.29,1.93));
+            P stem=p+ray(a)*r(4,9);
+            line(p,stem,.88,green*.79);
+            Color c=green*(light*(.69+.46*t)*r(.75,1.27));
+            birchBlade(stem,a,r(25,33),c);
+        }
+    };
+    for(int i=0;i<8;i++){
+        double t=.076+i*.087+r(-.038,.038);
+        int sign=(i%2==narrow)?1:-1;
+        P base=curve(root,bow,top,t);
+        double reach=(narrow?161:199)*sin(1.89*t+1.04);
+        P tip={256+sign*reach*r(.65,1.075),min(459.,base.y+r(50,159))};
+        P ctrl=mix(base,tip,.55)+P{sign*r(-39,45),r(-46,54)};
+        double light=.9+.22*t;
+        bough(base,ctrl,tip,3,.67,bark);
+        P joint=curve(base,ctrl,tip,.44);
+        shoot(joint,mix(ctrl,tip,.44),tip,light);
+        P fork=curve(base,ctrl,tip,.63);
+        P end={fork.x+sign*r(-96,30),min(459.,fork.y+r(66,135))};
+        double tone=light*r(.83,1.19);
+        shoot(fork,mix(fork,end,.44)+P{sign*r(-35,18),0},end,tone);
+    }
+    for(int i=0;i<7;i++){
+        double t=.146+i*.102;
+        P base=curve(root,bow,top,t);
+        P end={base.x+(i%2?1:-1)*r(22,89),min(463.,base.y+r(79,154))};
+        double tone=r(.79,1.22);
+        shoot(base,mix(base,end,.62)+P{r(-35,35),0},end,tone);
+    }
+    shoot(curve(root,bow,top,.72),mix(bow,top,.72),top,1.2);
+}
+#endif
 // Pad cutout edges so alpha-tested mipmaps do not average in black.
 // Keep the padding below the material alpha threshold.
 void bleed(){
@@ -300,8 +373,14 @@ void bleed(){
 }
 
 int main(){
+#ifdef WHITE_GROVE
+    whiteBirch(false); publish(0,{1,1,1});
+    whiteBirch(true); publish(1,{1,1,1});
+    key=2552889053u; // Resume the original grass / meadow sequence.
+#else
     fir(); publish(0,{1.16,1.18,1.10});
     birch(); publish(1,{1.03,1.02,1.045});
+#endif
     plants(false); publish(2,{1.175,1.29,1.37});
     plants(true); publish(3,{1.08,1.17,1.15});
     bleed();

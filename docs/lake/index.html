@@ -4,19 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#183331">
-  <meta name="description" content="白い筋のある岩に、湖を一周してもう一度会いに行く。ブラウザで歩く、山の湖畔。">
+  <meta name="description" content="476本の白樺の間を歩き、湖を一周して同じ木に会いに行く。ブラウザで歩く、山の湖畔。">
   <title>湖を一周する · Petite Tomatoes 02</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23e44a2e'/%3E%3Cpath fill='%23293123' d='M5 6l8 1L17 0l1 6 10 1-8 3 3 5-7-3-7 3 3-5z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="lake.css?v=3">
   <script defer src="../generator.js?v=2"></script>
   <script defer src="../shaders.js?v=3"></script>
-  <script defer src="birch.js?v=3"></script>
-  <script defer src="world.js?v=3"></script>
-  <script defer src="forest.js?v=3"></script>
-  <script defer src="scene.js?v=3"></script>
-  <script defer src="renderer.js?v=3"></script>
+  <script defer src="birch.js?v=4"></script>
+  <script defer src="world.js?v=4"></script>
+  <script defer src="grove.js?v=4"></script>
+  <script defer src="neighbor.js?v=4"></script>
+  <script defer src="forest.js?v=4"></script>
+  <script defer src="scene.js?v=4"></script>
+  <script defer src="renderer.js?v=4"></script>
   <script defer src="ambience.js"></script>
-  <script defer src="walk.js?v=3"></script>
+  <script defer src="walk.js?v=4"></script>
 </head>
 <body class="loading">
   <canvas id="lake" tabindex="0" aria-label="湖畔の散歩。ドラッグで見回す。W A S D で歩く。E で座る。H で操作を非表示にする。"></canvas>
@@ -75,6 +77,9 @@
       <button data-view="4">5 木</button><button data-view="5">6 幹</button><button data-view="6">7 葉</button>
     </div>
     <section>
+      <h2 id="stand"></h2>
+      <div class="small" id="treeBytes"></div>
+      <p><span id="seed"></span>　<a id="swap"></a></p>
       <h2>ベンチの隣のシラカバ</h2>
       <p>幹にある横筋と、枝が落ちた跡の黒い山形を探してみてください。枝先では、短い枝に並ぶ二枚の葉と縁の細かなギザギザが見えます。歩き出すと観察を終えます。</p>
       <dl>
@@ -82,7 +87,7 @@
         <dt>初回との比較</dt><dd id="treeMatch"></dd>
       </dl>
       <h2>白い筋のある岩</h2>
-      <p>木と岩はそれぞれ8 mを超えて離れると細部を手放し、6 m以内に戻ると同じ種から作り直します。</p>
+      <p>ベンチの隣の木とこの岩はそれぞれ 8 mを超えて離れると細部を手放し、6 m以内に戻ると同じ種から作り直します。</p>
       <dl>
         <dt>岩まで</dt><dd id="distance"></dd>
         <dt>細部</dt><dd id="state"></dd>

@@ -27,7 +27,7 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas,bark,blade){
   }
   const scene=program(S.vert,S.frag),caster=program(S.vert,S.depth),
         horizon=program(S.screen,S.horizon),water=program(S.surface,S.water),lensBlur=program(S.screen,S.lensBlur);
-  function upload({kind,data,faces,instances}){
+  function upload({kind,data,faces,instances,group,roots}){
     const vao=g.createVertexArray(),buffers=[];
     g.bindVertexArray(vao);
     function bind(t,d){
@@ -45,12 +45,19 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas,bark,blade){
     bind(g.ARRAY_BUFFER,instances);attr(3,4,8,0,1);attr(4,4,8,4,1);
     g.bindVertexArray(null);
     const type=faces.BYTES_PER_ELEMENT===2?g.UNSIGNED_SHORT:g.UNSIGNED_INT;
-    return {kind,vao,buffers,instances,visible:new Float32Array(instances.length),n:faces.length,count:instances.length/8,type};
+    const bytes=data.byteLength+faces.byteLength+instances.byteLength;
+    return {kind,vao,buffers,instances,group,roots,bytes,visible:new Float32Array(instances.length),n:faces.length,count:instances.length/8,type};
   }
   const batches=map.batches.map(upload);
   map.batches.length=0;
   const base=batches.find(b=>b.kind===5);
-  let fine,branch,changed=true;
+  let fine,branch,nearest=null,extra=[],changed=true;
+  function neighbor(tree,model){
+    extra.forEach(release);
+    nearest=tree;
+    extra=model?model.batches.map(upload):[];
+    changed=true;
+  }
   function release(b){
     g.deleteVertexArray(b.vao);
     for(const buf of b.buffers)g.deleteBuffer(buf);
@@ -144,7 +151,17 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas,bark,blade){
       const {instances:src,visible:dst,kind}=b;
       if(src.length<=8)continue;
       let n=0;
-      for(let i=0;i<src.length;i+=8){
+      if(b.group){
+        const stride=8*b.group;
+        for(let i=0;i<b.roots.length;i++){
+          const t=b.roots[i];
+          if(t===nearest)continue;
+          const x=t.x-cam.x,z=t.z-cam.z,y=abs(t.y)+cam.y+Math.max(9,t.h*1.4);
+          if((x*sn-z*cs)*ct+y*st+6.5*edge<abs(x*cs+z*sn)*lens)continue;
+          dst.set(src.subarray(i*stride,(i+1)*stride),n);
+          n+=stride;
+        }
+      }else for(let i=0;i<src.length;i+=8){
         const x=src[i]-cam.x,z=src[i+2]-cam.z,y=abs(src[i+1])+cam.y;
         const h=src[i+7],r=src[i+6]*(kind<=2?.40:kind===3?.74:1.47)+.09;
         if((x*sn-z*cs)*ct+(y+h)*st+r*edge<abs(x*cs+z*sn)*lens)continue;
@@ -161,8 +178,10 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas,bark,blade){
     const u=program.loc;
     g.uniform1i(u.bake,bake?1:0);
     if('mirror' in u)g.uniform1i(u.mirror,mirror?1:0);
-    for(let b of batches){
-      if(b.kind>=7&&branch&&!mirror&&!bake)b=branch[b.kind-7];
+    for(let i=0;i<batches.length+extra.length;i++){
+      const regular=i<batches.length;
+      let b=regular?batches[i]:extra[i-batches.length];
+      if(regular&&(b.kind===7||b.kind===8)&&branch&&!mirror&&!bake)b=branch[b.kind-7];
       if(b===base&&fine&&!mirror&&!bake)b=fine;
       if(!b.count||mirror&&(b.kind===3||b.kind===4&&b.instances.length>4000))continue;
       g.uniform1i(u.kind,b.kind);g.bindVertexArray(b.vao);
@@ -204,7 +223,7 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas,bark,blade){
       use(horizon,mirror);g.drawArrays(g.TRIANGLES,0,3);
     }
     if(w!==rw||h!==rh){resize(w,h);rw=w;rh=h;changed=true;}
-    if(pose!==last)cull(cam,f/aspect);
+    if(changed||pose!==last)cull(cam,f/aspect);
     if(changed||pose!==last||time-stamp>.24){
       view(true);stamp=time;last=pose;changed=false;
     }
@@ -223,5 +242,10 @@ globalThis.LakeRenderer=function(canvas,world,sky,atlas,bark,blade){
       g.drawArrays(g.TRIANGLES,0,3);g.enable(g.DEPTH_TEST);
     }
   }
-  return {draw,detail,birch};
+  // Logical WebGL buffer sizes only (including the always resident low LOD).
+  const baseTrees=batches.filter(b=>b.kind===1||b.kind===2||b.kind>=7);
+  function treeBytes(){
+    return baseTrees.concat(branch||[],extra).reduce((n,b)=>n+b.bytes,0);
+  }
+  return {draw,detail,birch,neighbor,treeBytes};
 };
