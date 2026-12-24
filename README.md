@@ -2,7 +2,7 @@
 
 **Tiny seeds. Infinite worlds.**　小さな種から、無限の世界へ。
 
-**[ブラウザで実験一覧を開く ↗](https://yo4e.github.io/PetiteTomatoes/)**　·　[プチトマト形態文法 0.1](PTSG.md)　·　[容量の測り方と結果](BUDGET.md)　·　[コンセプト](CONCEPT.md)　·　[先行研究](RESEARCH.md)　·　[文献集（BibTeX）](references.bib)　·　[MIT License](LICENSE)
+**[ブラウザで実験一覧を開く ↗](https://yo4e.github.io/PetiteTomatoes/)**　·　[プチトマト形態文法 0.2](PTSG.md)　·　[容量の測り方と結果](BUDGET.md)　·　[コンセプト](CONCEPT.md)　·　[先行研究](RESEARCH.md)　·　[文献集（BibTeX）](references.bib)　·　[MIT License](LICENSE)
 
 **[ノーススター](NORTH_STAR.md)　4der で、AI が世界をリアルタイムに、自由に作り替えられるようにする。**
 
@@ -48,7 +48,9 @@ world.replace(objectId, {metaballs, triangles, materials});
 
 ## プチトマト形態文法（PTSG）
 
-[形態文法 0.1 草案](PTSG.md) の[最初の標本 T1](ptsg/tomato.md) では、同じ仕様から別々の生成器が[どこまで同じ形を作れるか](ptsg/checks.md)を試しました。作り手ごとに違う形を生み出しても造形の水準を揃えられるか。これを確かめるために、[湖畔に三本の木を並べる実験](NORTH_STAR.md#三本の木で確かめること)を提案しています。
+[形態文法 0.2 草案](PTSG.md) は、世界をどう記述し、観察者の周りをどこまで作り、どこから手放すかを定めます。作り手が違っても、同じ世界で造形の水準を揃えられるか。[名前のない形を二通り作る例](ptsg/unnamed.md)で、違う形に同じ判断を適用します。
+
+[旧版 0.1](PTSG-0.1.md) と[最初の標本 T1](ptsg/tomato.md) は、同じ仕様から別々の生成器が[どこまで同じ形を作れるか](ptsg/checks.md)を調べた記録です。
 
 ## 三つの実験と、いまの到達点
 

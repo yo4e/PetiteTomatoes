@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="366" viewBox="0 0 1040 366" role="img" aria-labelledby="title desc">
+  <title id="title">形の違う二案を同じ縮尺で正面から見る</title>
+  <desc id="desc">A は左右が同じ大きさ。B は左が大きく全体を22度傾けた。二つのふくらみをつなぐ膜に四角い穴が開き、薄青い背景が見える。白い細線は三角形の辺。</desc>
+  <defs>
+    <radialGradient id="body" cx="30%" cy="21%" r="85%">
+      <stop offset="0" stop-color="#ffcb8f"/><stop offset=".48" stop-color="#f17a48"/><stop offset=".87" stop-color="#c9442c"/><stop offset="1" stop-color="#aa3f32"/>
+    </radialGradient>
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="26" height="26" x="0" y="10">
+      <rect width="26" height="26" fill="#dceff2"/>
+      <path d="M0 26V0H26" fill="none" stroke="#b7d6de" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+  <rect width="1040" height="366" fill="#faf8f1"/>
+  <path stroke="#d6d9ce" d="M520 18V348"/>
+  <rect fill="url(#grid)" x="20" y="62" width="480" height="264" rx="6"/>
+  <rect fill="url(#grid)" x="540" y="62" width="480" height="264" rx="6"/>
+  <g font-family="'Noto Sans CJK JP','Yu Gothic',sans-serif" fill="#233d43">
+    <g font-size="22" font-weight="bold">
+      <text x="24" y="42">A　左右対称</text>
+      <text x="544" y="42">B　左の球を大きくし、22° 回す</text>
+    </g>
+    <g font-size="16">
+      <text x="24" y="351">穴の短辺　0.12 m</text>
+      <text x="544" y="351">穴の短辺　0.10 m</text>
+      <text x="1016" y="351" text-anchor="end">背景の 1 目盛り　0.10 m</text>
+    </g>
+  </g>
+  <g transform="translate(260 192) scale(260)">
+    <path fill="#167975" fill-rule="evenodd" d="M-.5 -.16H.5V.16H-.5Z M-.12 -.06H.12V.06H-.12Z"/>
+    <path fill="none" stroke="#c0e4d6" stroke-width=".0043" d="M-.5 -.16L-.12 -.06 .5 -.16 .12 -.06 .5 .16 .12 .06 -.5 .16 -.12 .06Z"/>
+    <circle cx="-.5" cy="0" r=".25" fill="url(#body)"/>
+    <circle cx=".5" cy="0" r=".25" fill="url(#body)"/>
+  </g>
+  <g transform="translate(802 176) rotate(-22) scale(260)">
+    <path fill="#167975" fill-rule="evenodd" d="M-.5 -.14H.5V.14H-.5Z M-.08 -.05H.08V.05H-.08Z"/>
+    <path fill="none" stroke="#c0e4d6" stroke-width=".0043" d="M-.5 -.14L-.08 -.05 .5 -.14 .08 -.05 .5 .14 .08 .05 -.5 .14 -.08 .05Z"/>
+    <circle cx="-.5" cy="0" r=".32" fill="url(#body)"/>
+    <circle cx=".5" cy="0" r=".20" fill="url(#body)"/>
+  </g>
+</svg>
