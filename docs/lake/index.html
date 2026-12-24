@@ -19,17 +19,23 @@
   <script defer src="renderer.js?v=4"></script>
   <script defer src="ambience.js"></script>
   <script defer src="walk.js?v=4"></script>
+  <style>
+    a.brand{pointer-events:auto;text-decoration:none;min-height:40px;outline-offset:4px}
+    a.brand:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:5px}
+    dialog nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:13px}
+    .loading header.hud{opacity:1;visibility:visible}.loading .tools{visibility:hidden}dialog a:focus-visible{outline-color:#285048}
+  </style>
 </head>
 <body class="loading">
   <canvas id="lake" tabindex="0" aria-label="湖畔の散歩。ドラッグで見回す。W A S D で歩く。E で座る。H で操作を非表示にする。"></canvas>
   <header class="hud">
-    <div class="brand" lang="en">
+    <a class="brand" href="../" lang="en" title="実験一覧に戻る" aria-label="Petite Tomatoes ホーム">
       <svg viewBox="0 0 42 42" aria-hidden="true">
         <path fill="#ed4e32" d="M21 9C32 5 40 12 39 23C38 34 30 39 20 39C9 39 2 32 2 22C2 11 11 6 21 9Z"/>
         <path fill="#283927" d="M19 7C18 4 19 1 22 0L24 2Q21 4 22 7Q28 3 34 7L25 10Q29 13 28 17L20 12Q16 16 11 16L16 10L6 8Q12 4 19 7Z"/>
       </svg>
       Petite Tomatoes <span>02</span>
-    </div>
+    </a>
     <div class="tools glass">
       <button id="audio" aria-label="音を入れる" title="音を入れる（初回 約2.34 MB）" aria-pressed="false">
         <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
@@ -96,7 +102,8 @@
       </dl>
     </section>
     <p class="small">音をオンにすると Stillwater の環境音を約2.34 MB読み込みます。</p>
-    <footer><a href="../">実験 01</a><a href="https://github.com/yo4e/PetiteTomatoes/blob/main/EXPERIMENT_02.md" target="_blank" rel="noopener">制作記録 ↗</a><button id="hide">風景だけにする</button></footer>
+    <footer><a href="https://github.com/yo4e/PetiteTomatoes/blob/main/EXPERIMENT_02.md" target="_blank" rel="noopener">制作記録 ↗</a><button id="hide">風景だけにする</button></footer>
+    <nav aria-label="ほかの実験"><a href="../">実験一覧</a><a href="../rock/">01　岩</a><a href="../bowl/">03　プチトマト</a></nav>
   </dialog>
   <noscript>湖畔を歩くには JavaScript と WebGL 2 が必要です。</noscript>
 </body>

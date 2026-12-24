@@ -1,101 +1,1011 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#352118">
-  <meta name="description" content="白いサラダボウルの中にプチトマトが四つ。へたの寝癖を覚えて、反対側から同じ一個を見つけよう。">
-  <title>プチトマト · Petite Tomatoes</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23e44a2e'/%3E%3Cpath fill='%23293123' d='M5 6l8 1L17 0l1 6 10 1-8 3 3 5-7-3-7 3 3-5z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="bowl.css">
-  <script defer src="model.js"></script>
-  <script defer src="shaders.js"></script>
-  <script defer src="renderer.js"></script>
-  <script defer src="viewer.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="四つのプチトマトを回して、へたの反りと水滴を観察。500 KB と 250 KB の設定で、質感、形状、影の容量を比べられます。">
+<meta name="theme-color" content="#faf8f1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23e44a2e'/%3E%3Cpath fill='%23293123' d='M5 6l8 1L17 0l1 6 10 1-8 3 3 5-7-3-7 3 3-5z'/%3E%3C/svg%3E">
+<title>500 KB の食卓 · Petite Tomatoes</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#30291e;background:#faf8f1;font:15px/1.65 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;--red:#b53b22;--line:#d9d4c6}
+body,h1,p,figure{margin:0}
+body{max-width:1560px;margin:auto}
+header,footer,.actions,.head,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{padding:18px 3.4%}
+header b{font:600 23px georgia,serif;letter-spacing:-.8px;display:flex;align-items:center;gap:9px}
+small,footer,.label{font:12px/1.5 ui-monospace,monospace;letter-spacing:.08em}
+header small{color:#806d54}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,33vw,450px);border-block:1px solid var(--line)}
+figure{position:relative;min-height:520px;background:#40251c;color:white;overflow:hidden}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#status{position:absolute;top:45%;width:100%;padding:20px;text-align:center;background:#352214db}
+.actions,.guide{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.actions{bottom:17px;padding:4px;gap:2px;background:#291810cb;border:1px solid #ffffff44;border-radius:30px}
+.guide{top:16px;pointer-events:none;font-size:12px;color:#fff7e8;text-shadow:0 1px 4px #281002}
+button{font:inherit;font-size:14px;cursor:pointer;background:none;border:0;color:inherit;padding:9px 13px;border-radius:40px;min-height:40px}
+button:focus-visible,canvas:focus-visible{outline:3px solid #f4b052;outline-offset:-3px}
+.actions button:hover{background:#ffffff24}
+.actions button[aria-pressed=true]{color:#30291e;background:#fff9ea}
+aside{padding:clamp(22px,2.6vw,45px)}
+.label{font-weight:600;color:var(--red);letter-spacing:.14em}
+h1{font:600 clamp(24px,2.2vw,36px)/1.4 "Hiragino Mincho ProN",serif;margin:7px 0 8px}
+p{font-size:13px;color:#64594b}
+.head{font-size:13px;color:#64594b}
+.head strong{color:#3f6034}
+#parts{display:flex;width:100%;height:10px;border-radius:5px;overflow:hidden;background:#ddd7ca;margin:10px 0}
+dl{margin:0 0 15px;font-size:13px}
+dl div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #e7e1d2}
+dt:before{content:"";display:inline-block;background:var(--c);width:9px;height:9px;border-radius:50%;margin-right:8px}
+dd{margin:0;font:13px/1.7 ui-monospace,monospace}
+#actual{font-size:11px;color:#786853;letter-spacing:0}
+footer{color:#7b6b57;letter-spacing:0;font-size:11px;align-items:flex-start}
+footer div{max-width:66%}
+@media(max-width:810px){
+ header{padding:12px 5%}header b{font-size:20px}header small{font-size:10px}
+ main{display:block}figure{height:clamp(285px,46svh,560px);min-height:0}
+ aside{padding:19px 6%}
+ h1{font-size:25px}.guide{font-size:11px;top:9px}.actions{bottom:9px}
+ .actions button{font-size:13px;padding:7px 12px;min-height:35px}
+ footer{display:block;padding:15px 6%}footer div{max-width:100%;margin-bottom:8px}
+}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:7px 0 11px}
+.steps button{border:1px solid var(--line);background:#fefcf6;padding:7px 2px;border-radius:7px;white-space:nowrap}
+.steps button[aria-pressed=true]{background:#365434;border-color:#365434;color:white}
+[aria-pressed=true].switch{background:#f7e7d7;border-color:#e6b897;color:#973413}
+.switch{font-size:13px;min-height:35px;padding:6px 11px;border:1px solid #ffffff55;border-radius:30px}
+#zoom{width:100%;accent-color:#a5341a;cursor:pointer;margin:6px 0 0}
+.zoomline{margin-top:18px}
+#value{font:17px georgia,serif}
+.readout{padding-top:18px;margin-top:19px;border-top:1px solid var(--line)}
+#parts{height:7px;background:#e7e5d9;margin:10px 0 15px}
+#size{font:42px georgia,serif;color:#304d30;letter-spacing:-.02em}
+#state{font-size:12px;line-height:1.55;margin-top:10px;color:#536847}
+@media(max-width:810px){figure{height:clamp(300px,45svh,510px)}.zoomline{margin-top:12px}.readout{padding-top:12px;margin-top:14px}.guide{top:9px}.actions{bottom:9px}.actions .switch{font-size:12px;padding:7px 10px}.steps button{font-size:13px}#size{font-size:35px}}
+aside{padding:clamp(18px,2.25vw,36px)}
+.budget{display:flex;gap:3px;background:#eee9dc;border-radius:20px;padding:3px}
+.budget button{padding:4px 10px;font:600 13px/1.55 ui-monospace,monospace;color:#615747;min-height:31px}
+.budget [aria-pressed=true]{background:#365434;color:white}
+#size{font-variant-numeric:tabular-nums;line-height:1.24;font-size:39px;margin-top:6px}
+#gain{font-size:12px;color:#3b602f}
+#parts{height:9px;margin:9px 0 13px;background:#e7e4da}
+#parts div{height:100%;transition:width .2s}
+#forms{background:#cf4a28}
+#tex{background:#62783e}
+#shade{background:#7399a3}
+#misc{background:#9a8063}
+dl{margin-bottom:10px}
+dt small{font-size:11px;color:#756856;letter-spacing:0}
+.grand, .grand dd{font-weight:700}
+.grand dt:before,details dt:before{content:none}
+.grand{border:0}
+details{font-size:13px}
+summary{cursor:pointer;color:#375933;text-decoration:underline;text-underline-offset:4px;padding:4px 0}
+details p{font-size:12px;line-height:1.7;margin:9px 0}
+#state{font-size:11px;color:#726955;min-height:18px}
+@media(min-width:811px){main{align-items:start}figure{position:sticky;top:0;height:100%;max-height:100svh}canvas{height:100%}}
+@media(max-width:810px){figure{height:clamp(305px,46svh,520px)}.actions .switch{font-size:12px;padding:7px 11px}aside{padding:18px 5%}#size{font-size:32px}#gain{font-size:11px}}
+
+a{color:inherit;text-underline-offset:4px}
+header a{text-decoration:none}
+header a:hover,.back:hover{color:var(--red)}
+header .back{font-size:13px;white-space:nowrap}
+a:focus-visible{outline:2px solid #bd4c28;outline-offset:4px}
+footer a{white-space:nowrap}
+@media(max-width:510px){header small{display:none}header b{font-size:18px;gap:6px}}
+@media(prefers-reduced-motion:reduce){#parts div{transition:none}}
+</style>
 </head>
 <body>
-  <canvas id="bowl" tabindex="0" aria-label="白い器に四つのプチトマト。タップで一個を拡大。ドラッグか矢印キーで回転、プラスとマイナスで拡大縮小、0で視点を戻す。"></canvas>
-  <header>
-    <div class="brand" lang="en">
-      <svg viewBox="0 0 42 42" class="logo" aria-hidden="true">
-        <path fill="#e4482f" d="M21 9C32 5 40 12 39 23C38 34 30 39 20 39C9 39 2 32 2 22C2 11 11 6 21 9Z"/>
-        <path fill="#283927" d="M19 7C18 4 19 1 22 0L24 2Q21 4 22 7Q28 3 34 7L25 10Q29 13 28 17L20 12Q16 16 11 16L16 10L6 8Q12 4 19 7Z"/>
-      </svg>
-      Petite Tomatoes
-    </div>
-    <div class="tools">
-      <button id="reverse" class="glass" title="反対側から同じ四つを再生成（B）">
-        <svg viewBox="0 0 24 24"><path d="M5 9c1-4 13-4 14 0m-4-1 4 2 2-4M19 15c-1 4-13 4-14 0m4 1-4-2-2 4"/></svg>反対から
-      </button>
-      <button id="regen" aria-label="再生成" class="glass" title="同じシードから作り直す（R）">
-        <svg viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 0 1 14.3-4L21 9m0-5.8V9h-5.8M20.5 14a8.5 8.5 0 0 1-14.3 4L3 15m5.8 0H3v5.8"/></svg><span>再生成</span>
-      </button>
-      <button id="about" class="round glass" aria-label="この実験について" title="この実験について">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.3" stroke-width="2"/></svg>
-      </button>
-      <button id="expand" class="round glass" aria-label="全画面" title="全画面（F）" hidden>
-        <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
-      </button>
-    </div>
-  </header>
-  <main>
-    <section class="caption">
-      <div class="kicker" lang="en">SPECIMEN 03</div>
-      <h1>プチトマト</h1>
-      <div class="seed" lang="en">SEED <span>20261224</span></div>
-    </section>
-    <div class="controls">
-      <div class="modes glass" role="group" aria-label="生成段階">
-        <button aria-pressed="false" title="1　実とへたの三角形">
-          <svg viewBox="0 0 24 24"><path d="m12 3 10 17H2L12 3ZM7 11.5h10L12 20 7 11.5Z"/></svg>形
-        </button>
-        <button aria-pressed="false" title="2　表皮とへたの質感">
-          <svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>質感
-        </button>
-        <button aria-pressed="true" title="3　洗いたての水滴">
-          <svg viewBox="0 0 24 24"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg>水滴
-        </button>
-      </div>
-      <div class="hint">
-        <svg viewBox="0 0 24 24"><path d="M4 10.2C-.5 15 6 18 12 18c7.5 0 12.7-3 8-7.8M5.8 6.5A8 8 0 0 1 19 8M9 15l3.5 3L9 21"/></svg>ドラッグで回転
-        <i></i><span id="zoomHint">トマトをクリックで拡大</span>
-      </div>
-    </div>
-    <div class="navigation">
-      <div class="zoom glass" role="group" aria-label="表示倍率">
-        <button id="minus" aria-label="縮小" title="縮小（−）"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-        <output id="ratio" aria-label="倍率">1.0×</output>
-        <button id="plus" aria-label="拡大" title="拡大（＋）"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
-      </div>
-      <button class="round glass" id="reset" aria-label="視点を戻す" title="視点を戻す（0）">
-        <svg viewBox="0 0 24 24"><path d="M3 9h5m-5 0V4m.2 5a9 9 0 1 1 .3 7"/></svg>
-      </button>
-    </div>
-  </main>
-  <div id="message" role="status" aria-live="polite" hidden></div>
-  <section id="error" hidden>
-    <h2>器を表示できませんでした</h2>
-    <p>WebGL 2 が使えるブラウザで開いてください。</p>
-    <button onclick="location.reload()" class="glass">再読み込み</button>
-  </section>
-  <dialog aria-labelledby="title">
-    <form method="dialog"><button class="round" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
-    <div class="kicker" lang="en">PETITE TOMATOES &nbsp; / &nbsp; 03</div>
-    <h2 id="title">左の一個は、どこへ？</h2>
-    <p>左のトマトのへたを覚えてから「反対から」を押してください。四つの細部をいったん手放し、同じシードで作り直して、器を反対側から眺めます。</p>
-    <p>三つの頂点にそれぞれ半径を持たせました。頂点を一か所に集めると球、二か所に分けると茎、三か所に広げて薄くするとへたになります。</p>
-    <dl>
-      <div><dt>表示中の三角形</dt><dd id="faces">—</dd></div>
-      <div><dt>水滴の数</dt><dd id="drops">—</dd></div>
-      <div><dt>形状の生成時間</dt><dd id="elapsed">—</dd></div>
-      <div><dt>形状のチェックサム</dt><dd id="checksum">—</dd></div>
-      <div><dt>細部の再生成</dt><dd id="result">—</dd></div>
-    </dl>
-    <p class="sub">トマトをタップすると、その一個に寄ります。もう一度タップすると器全体に戻ります。スクロールかピンチで倍率を変更できます。</p>
-    <p class="sub">0.5× まで離れると細部を解放し、0.7× で復元します。矢印キーで回転、0 で視点を戻す、1〜3 で表示を切り替えます。H で操作を隠せます。</p>
-    <a href="https://github.com/yo4e/PetiteTomatoes/blob/main/EXPERIMENT_03.md" target="_blank" rel="noopener">実験 03 の記録 ↗</a>
-    <div class="links"><a href="../">01　岩</a><a href="../lake/">02　白樺林</a></div>
-  </dialog>
+<header><a href="../" aria-label="Petite Tomatoes の実験一覧"><b><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><path fill="#da442a" d="M16 6C6 3 1 11 2 19c1 7 7 11 14 11s14-5 14-13S24 4 16 6Z"/><path fill="#37532e" d="M15 6 13 1l3-1 1 6 8-3-6 5 6 4-8-2-4 6 1-7-8 2 6-4-4-4Z"/></svg>Petite Tomatoes</b></a><small>SEED 20261224</small><a class="back" href="../">← 実験一覧</a></header>
+<main>
+<figure>
+<canvas id="view" tabindex="0" aria-label="プチトマト四つ。ドラッグか矢印キーで回転。実を押すと拡大。"></canvas>
+<div class="guide">ドラッグで回転　·　実をタップして拡大</div>
+<div id="status" role="status">四つの実を生成中…</div>
+<div class="actions" role="group" aria-label="表示方法">
+<button id="plain" class="switch" aria-pressed="false">白い模型</button>
+<button id="wire" class="switch" aria-pressed="false">分割線</button>
+<button id="reverse" class="switch">反対から ↻</button></div>
+</figure>
+<aside>
+<div class="label">PETITE TOMATOES &nbsp; / &nbsp; 03 · SIZE</div>
+<h1>500 KB の食卓</h1>
+<p>白い器とプチトマト4個、水滴111粒。影の解像度を切り替えて、へたの影と果皮の光を見比べてみよう。</p>
+<div class="head zoomline"><label for="zoom">表示倍率</label><output id="value" for="zoom">1.00×</output></div>
+<input id="zoom" type="range" min="0.30" max="3.80" value="1" step=".01">
+<div class="steps"><button id="far">遠くから</button><button id="mid" aria-pressed="true">器全体</button><button id="near">へたに寄る</button></div>
+<div class="readout">
+<div class="head"><b id="label">シーンの容量</b><div class="budget" role="group" aria-label="容量の目標"><button id="full" aria-pressed="true">500 KB</button><button id="half" aria-pressed="false">250 KB</button></div></div>
+<div class="head" aria-live="polite"><span id="size">—</span><span id="gain"></span></div>
+<div id="parts" aria-hidden="true"><div id="forms"></div><div id="tex"></div><div id="shade"></div><div id="misc"></div></div>
+<dl>
+<div><dt style="--c:#cf4a28">形状 <small id="actual"></small></dt><dd id="mesh">—</dd></div>
+<div><dt style="--c:#62783e">質感と縮小画像</dt><dd id="noise">—</dd></div>
+<div><dt style="--c:#7399a3">影 <small id="dim"></small></dt><dd id="shadow">—</dd></div>
+<div><dt style="--c:#9a8063">HTML一式＋設定用の枠</dt><dd id="file">—</dd></div>
+<div class="grand"><dt>合計</dt><dd id="total">—</dd></div>
+</dl>
+<details><summary>形状の内訳と計測方法</summary>
+<dl>
+<div><dt>器（1片を96回使用）</dt><dd id="bowl"></dd></div>
+<div><dt>実と水滴</dt><dd id="fruit"></dd></div>
+<div><dt>へたと茎</dt><dd id="leaves"></dd></div>
+<div><dt>テーブル</dt><dd id="table"></dd></div>
+</dl>
+<p>器は一片の形状データを96回使います。へたは距離に応じて作り直します。木目と果皮の模様は小さな共通の画像から描きます。</p>
+<p id="method"></p>
+</details>
+<div id="state"></div>
+</div>
+</aside>
+</main>
+<footer><div>1 KB は1,000バイト。計測対象はこの場面を描く素材とコードです。画面の出力用バッファ、生成中の一時領域、ブラウザとGPUの内部メモリは含みません。</div><span><a href="https://github.com/yo4e/PetiteTomatoes/blob/main/EXPERIMENT_03.md">実験記録 ↗</a>　<a href="../rock/">岩</a>　<a href="../lake/">白樺林</a><br>発案　山田佳江　／　実装　月野テンプレクス</span></footer>
+<noscript>プチトマトを表示するには JavaScript と WebGL 2 が必要です。</noscript>
+<script>
+/*
+MIT License
+
+Copyright (c) 2026 Yoshie Yamada
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+'use strict';
+// Coordinates in units of a typical fruit radius. The fourth component
+// of a control point is a radius. Use one, two, or all three distinct sites.
+const shadowSide=384,noiseSide=16,sectors=96,smallShadow=176;
+globalThis.BowlModel=function BowlModel(seed=20261224,level=-1,heights=[]){
+  const fixed=level<0;
+  const {sin:S,cos:C,PI,abs,exp,sqrt,hypot,max,min}=Math,tau=PI*2,up=[0,1,0];
+  const add=(p,q,k=1)=>[p[0]+k*q[0],p[1]+k*q[1],p[2]+k*q[2]];
+  const sub=(p,q)=>add(p,q,-1),mul=(p,k)=>[p[0]*k,p[1]*k,p[2]*k];
+  const unit=p=>mul(p,1/(hypot(...p)||1));
+  const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+  const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
+  const radial=(u,v,a)=>add(mul(u,C(a)),v,S(a));
+  const side=n=>unit(cross(n,abs(n[2])<.87?[0,0,1]:up));
+  const point=(p,r)=>[...p,r];
+  function simplex(a,b=a,c=b){
+    return (u,v,n)=>{
+      const w=1-u-v,r=w*a[3]+u*b[3]+v*c[3];
+      return [w*a[0]+u*b[0]+v*c[0]+r*n[0],w*a[1]+u*b[1]+v*c[1]+r*n[1],w*a[2]+u*b[2]+v*c[2]+r*n[2]];
+    };
+  }
+  // Each part has a private sequence. A cheaper tessellation or a new drop
+  // on fruit #2 must not change a single sepal on fruit #3.
+  function stream(index){
+    let s=(seed^Math.imul(index+1,0x9e3779b9))>>>0;
+    return (a=0,b=1)=>{
+      let v=s=(s+0x6D2B79F5)>>>0;
+      v=Math.imul(v^v>>>15,v|1);
+      v^=v+Math.imul(v^v>>>7,v|61);
+      return a+(b-a)*((v^v>>>14)>>>0)/4294967296;
+    };
+  }
+  const raw=[],idx=[],fruit=new Float32Array(16),anchors=new Float32Array(12);
+  function vertex(p,n,u,v){
+    const k=kind===0?128:8192;
+    raw.push(Math.round(p[0]*k),Math.round(p[1]*k),Math.round(p[2]*k),
+       Math.round(n[0]*32767),Math.round(n[1]*32767),Math.round(n[2]*32767),
+       kind,id,Math.round(u*8192),Math.round(v*8192));
+  }
+  const quad=(a,b,c,d)=>idx.push(a,b,c,c,b,d);
+  let kind=0,id=0,arc=0;
+  // Two triangles only bound the area to shade. Front surface and depth
+  // are intersections with an implicit field, not these triangles.
+  function proxy(center,n,r){
+    const k=raw.length/10;
+    for(let corner=0;corner<4;corner++)vertex(center,n,r,corner);
+    quad(k,k+1,k+2,k+3);
+  }
+  // Estimate smooth normals from adjacent rows, including the periodic seam.
+  function grid(nx,ny,fn,wrap=false,poles=0){
+    const w=nx+1,base=raw.length/10;
+    let prev,row,next;
+    const sample=j=>Array.from({length:w},(_,i)=>fn(i/nx,j/ny));
+    for(let j=0;j<=ny;j++){
+      prev=row;row=next||sample(0);next=j===ny?null:sample(j+1);
+      for(let i=0;i<=nx;i++){
+        const [p,hint,u,v]=row[i];
+        const a=row[i?i-1:wrap?nx-1:0][0],b=row[i<nx?i+1:wrap?1:nx][0];
+        const du=sub(b,a),dv=sub((next||row)[i][0],(prev||row)[i][0]);
+        let n=cross(du,dv);
+        if(dot(n,n)<1e-23)n=hint;
+        vertex(p,unit(dot(n,hint)<0?mul(n,-1):n),u,v);
+        if(i&&j){
+          const d=base+j*w+i;
+          if(!(j===1&&(poles&1)))idx.push(d-w-1,d-w,d-1);
+          if(!(j===ny&&(poles&2)))idx.push(d-1,d-w,d);
+        }
+      }
+    }
+  }
+  const inside=r=>.31+.045*r*r+.0129*r**4;
+  if(fixed){
+  // Wood table and a thrown bowl. The lip is a semicircular continuation
+  // of the inside profile, with a narrow foot ring contacting the table.
+  kind=1;
+  const slope=r=>.09*r+.0516*r**3;
+  const lip=3.11,wall=.068,profile=[];
+  function ring(r,y,dr,dy){profile.push([r,y,dr,dy]);}
+  const steps=12;
+  for(let j=0;j<=steps;j++){
+    const r=lip*j/steps;
+    ring(r,inside(r),-slope(r),1);
+  }
+  const phi=Math.atan(slope(lip));
+  const rc=lip+wall*S(phi),yc=inside(lip)-wall*C(phi);
+  for(let j=1;j<=6;j++){
+    const a=phi-PI*j/6;
+    ring(rc-wall*S(a),yc+wall*C(a),-S(a),C(a));
+  }
+  for(let j=steps-1;j>0;j--){
+    const r=lip*j/steps,a=Math.atan(slope(r));
+    if(r<1.24)break;
+    ring(r+2*wall*S(a),inside(r)-2*wall*C(a),slope(r),-1);
+  }
+  for(const args of [[1.24,.249,.40,-1],[1.17,.197,.97,-.22],[1.15,.017,1,-.17],[1.10,0,0,-1],
+    [1.034,0,0,-1],[1.005,.07,-1,0],[.92,.13,-.08,-1],[0,.137,0,-1]])ring(...args);
+  // Store only one radial sector. Its two edges share an analytic profile.
+  for(let j=0;j<profile.length;j++){
+    const [r,y,nx,ny]=profile[j];
+    for(id=0;id<=1;id++)vertex([r,y,0],unit([nx,ny,0]),j/16,j/(profile.length-1));
+    const d=2*j;
+    if(j>1)idx.push(d-2,d-1,d);
+    if(j>0&&j<profile.length-1)idx.push(d,d-1,d+1);
+  }
+  arc=idx.length; kind=0;id=0;
+  const q=raw.length/10;
+  for(const z of [-120,120])for(const x of [-120,120])vertex([x,0,z],up,0,0);
+  quad(q,q+1,q+2,q+3);
+  }
+  // Four distinct poses. The left sepal curls away from its neighbors.
+  const layout=[
+    [-1.442,-.224,.960,[-.48,.84,.25],6,.02],
+    [.089,-1.338,.914,[.098,.023,.99],5,.23],
+    [1.407,.107,.975,[.527,.83,-.19],6,-.49],
+    [-.184,1.352,1.027,[-.214,.91,.39],5,.41]
+  ];
+  const beads=[];
+  for(const [i,[x,z,r,pole,arms,phase]] of layout.entries()){
+    id=i;kind=2;
+    const n=unit(pole),U=side(n),V=cross(U,n);
+    const center=[x,0,z];
+    function direction(a,b){return add(mul(n,C(b)),radial(U,V,a),S(b));}
+    // Primary ball, two shoulder lobes, and one subtractive ball at the stem.
+    function skin(a,b){
+      const d=direction(a,b),z=dot(n,d),w=dot(U,d);
+      const term=(t,s)=>max(0,1-t/s)**3;
+      let lo=.75,hi=1.1;
+      for(let it=0;it<15;it++){
+        const t=(lo+hi)*.5,t2=t*t;
+        const f=t2-1-.13*term(t2+.36-1.2*t*w,1.11)-.088*term(t2+.36+1.2*t*w,1.08)
+          +.49*term(t2+1-2*t*z,.14);
+        if(f>0)hi=t;else lo=t;
+      }
+      return add(center,d,r*(lo+hi)*.5);
+    }
+    if(fixed){
+    // Rest the lower envelope against the curved porcelain, independently
+    // of the display resolution. This also fixes the position of its shadow.
+    let support=0;
+    for(let j=0;j<49;j++)for(let k=0;k<72;k++){
+      const p=skin(k*tau/72,j*PI/48);
+      support=max(support,inside(hypot(p[0],p[2]))-p[1]);
+    }
+    heights[i]=support-.002;
+    }
+    center[1]=heights[i];
+
+    fruit.set([...center,r],4*i);
+    anchors.set(skin(0,0),3*i);
+    if(fixed){
+    proxy(center,n,r);
+    // A tapered sweep is a two-site simplex. The cross-section radius
+    // changes continuously along each span of the bent stalk.
+    kind=4;
+    const tilt=radial(U,V,phase+i*1.6),length=[.401,.225,.365,.241][i];
+    const base=skin(0,0),nodes=[];
+    for(const [t,w] of [[-.11,.088],[.07,.153],[.18,.117],[.33,.067],[.55,.053],[.78,.049],[.99,.046]]){
+      nodes.push(point(add(add(base,n,t*length+.015),tilt,length*(t*.13+t*t*.35)),w*r));
+    }
+    const tangent=j=>unit(sub(nodes[min(nodes.length-1,j+1)],nodes[max(0,j-1)]));
+    const spans=nodes.slice(0,-1).map((p,j)=>simplex(p,nodes[j+1]));
+    const end=nodes.length-1;
+    grid(12,end,(u,v)=>{
+      const t=v*end,j=min(end-1,Math.floor(t)),d=t-j;
+      const axis=unit(add(mul(tangent(j),1-d),tangent(j+1),d)),b=cross(n,tilt);
+      const q=radial(b,cross(axis,b),tau*u),f=1+.052*S(7*tau*u+.64*v)+.034*S(11*tau*u-1.3*v);
+      return [spans[j](d,0,mul(q,f)),q,u,v];
+    },true);
+    const cut=tangent(end),axis=cross(n,tilt);
+    grid(12,1,(u,v)=>{
+      const dir=radial(axis,cross(cut,axis),u*tau);
+      return [add(nodes[end],dir,v*.046*r*(1+.048*S(7*tau*u))),cut,v,2];
+    },true,1);
+    }else{
+    // Two thin shells over a bent triangular strip. Each half of a cell
+    // interpolates centre and thickness with barycentric weights.
+    kind=3;
+    for(let k=0;k<arms;k++){
+      const g=stream(50+10*i+k);
+      const long=i===0&&k===3;
+      const start=phase+k*tau/arms+g(-.22,.22),sweep=g(-.53,.66);
+      const length=long?1.088:g(.61,1.02),curl=long?.456:g(.02,.364);
+      const width=g(.055,.094),twist=g(-1.68,1.68),wave=g(1,6);
+      const across=level===2?4:2,along=level===2?12:8;
+      function section(t,h){
+        const a=start+sweep*t*t+.104*S(5*t+wave)+.22*t**4*S(wave);
+        const b=.05+length*(t-.12*t**4);
+        const rise=.015+.069*(1-t)**4+.049*S(PI*t)**2+curl*t**3+.089*S(wave)*t**4;
+        const w=width*(1.04+.23*S(t*2*PI+.2))*(1-t)**1.41+.0033;
+        const f=twist*t*t+.31*S(10*t+wave);
+        const normal=direction(a,b),tangent=radial(U,V,a+PI/2);
+        const edge=w*h*(1+.058*S(39*t+h*4+wave));
+        const mid=add(skin(a,b),normal,rise+.018*S(t*8+wave)*t);
+        const q=add(add(mid,tangent,edge*C(f)),normal,edge*S(f)-.66*w*abs(h)+.27*w*h*h);
+        return point(q,.0019+.012*(1-.88*t)*(1-.66*abs(h)));
+      }
+      if(level===0){
+        // Keep the midrib, both edges and the same turned tip. A single
+        // two-sided folded ribbon has 7 spans and 4 triangles per span.
+        grid(2,7,(u,v)=>{
+          const t=2*u-1,q=section(v,t),p=q.slice(0,3),dir=unit(sub(p,center));
+          return [add(p,dir,q[3]*.56),dir,t,v];
+        });
+        continue;
+      }
+      {
+        // Each sampled station supplies position and thickness directly.
+        const rows=Array.from({length:along+1},(_,j)=>Array.from({length:across+1},(_,l)=>section(j/along,2*l/across-1)));
+        const strip=rows.map((row,j)=>row.map((p,l)=>{
+          const dv=sub(rows[min(j+1,along)][l],rows[max(0,j-1)][l]);
+          const du=sub(row[min(l+1,across)],row[max(0,l-1)]);
+          const normal=cross(dv,du),n=unit(dot(normal,normal)>1e-22?normal:sub(p,center));
+          return [p,n];
+        }));
+        const startVertex=raw.length/10,stride=across+1,back=(along+1)*stride;
+        for(const side of [1,-1])grid(across,along,(u,v)=>{
+          const [p,n]=strip[Math.round(v*along)][Math.round(u*across)];
+          return [add(p,n,p[3]*side),mul(n,side),2*u-1,v];
+        });
+        for(let j=0;j<along;j++)for(const l of [0,across]){
+          const p=startVertex+j*stride+l;
+          quad(p,p+stride,p+back,p+back+stride);
+        }
+        for(let l=0;l<across;l++)for(const j of [0,along]){
+          const p=startVertex+j*stride+l;
+          quad(p,p+1,p+back,p+back+1);
+        }
+        continue;
+      }
+    }
+    continue;
+    }
+    // Place small spherical caps on the actual skin, avoiding the calyx.
+    const water=stream(250+i),placed=[];
+    for(let j=0;j<46;j++){
+      const a=water(0,tau),b=Math.acos(water(-1,.9)),p=skin(a,b);
+      if(b<.61||p[1]<center[1]-.415*r)continue;
+      const R=.01+.051*water()**2.45;
+      if(placed.some(v=>hypot(...sub(v,p))<R+v[3]+.016))continue;
+      placed.push(point(p,R));
+      const normal=unit(cross(sub(skin(a+.001,b),p),sub(skin(a,b+.001),p)));
+      const out=dot(normal,sub(p,center))>0?normal:mul(normal,-1);
+      beads.push([i,p,out,R]);
+    }
+  }
+  const opaque=idx.length;
+  kind=5;
+  for(const [i,p,n,r] of beads){
+    id=i;
+    proxy(add(p,n,-.39*r),n,r);
+  }
+  if(raw.some(v=>!(v>=-32768&&v<=32767))||raw.length/10>=65535)throw Error('mesh range');
+  const data=Int16Array.from(raw),faces=Uint16Array.from(idx);
+  let hash=2166136261;
+  for(const a of [data,faces])for(const v of new Uint8Array(a.buffer))hash=Math.imul(hash^v,16777619);
+  const signature=(hash>>>0).toString(16).padStart(8,'0').toUpperCase();
+  return {data,faces,fruit,anchors,signature,arc,opaque,drops:beads.length,heights};
+};
+globalThis.BowlShaders=(()=>{
+  const head=`#version 300 es
+precision highp float;
+precision highp int;
+uniform mat3 light;
+vec3 sunSpace(vec3 p){return ((p-vec3(0,1.56,0))*light)*vec3(.379,.379,-.20);}
+`;
+  const common=`
+layout(location=0) in vec3 point;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec4 attr;
+out vec3 Q,N;
+out vec4 tag;
+flat out vec4 ball;
+void place(mat3 frame){
+  vec3 point0=point/(attr.x==0.?128.:8192.);
+  tag=vec4(attr.xy,attr.zw/8192.);
+  N=normalize(normal/32767.);Q=point0;
+  ball=vec4(point0,0.);
+  if(attr.x==1.){
+    float a=6.28318530718*mod(float(gl_InstanceID)+attr.y,${sectors}.0)/${sectors}.0;
+    vec2 d=vec2(cos(a),sin(a));
+    Q.xz=d*point0.x; N.xz=d*N.x;
+  }else if(attr.x==2.||attr.x==5.){
+    ball.w=tag.z;
+    vec2 corner=vec2(mod(tag.w,2.),floor(.5*tag.w))*2.-1.;
+    Q+=1.24*tag.z*(frame[0]*corner.x+frame[1]*corner.y);
+  }
+}
+`;
+  const hit=`
+in vec3 Q,N;
+flat in vec4 ball;
+in vec4 tag;
+vec3 P;
+vec4 lobe(vec3 x,float scale,float w){
+  float t=max(0.,1.-dot(x,x)/scale);
+  return vec4(x*(3.*w*t*t/scale),-w*t*t*t);
+}
+vec4 fieldValue(vec3 p,vec3 u){
+  return vec4(p,dot(p,p)-1.)+lobe(p-.60*u,1.11,.13)+lobe(p+.60*u,1.08,.088)+lobe(p-N,.14,-.49);
+}
+vec3 intersectBody(vec3 ray){
+  P=Q;
+  if(ball.w==0.)return N;
+  vec3 foot=(Q-ball.xyz)/ball.w;
+  foot-=ray*dot(ray,foot);
+  float h=1.-dot(foot,foot);
+  if(tag.x>4.5){
+    if(h<0.)discard;
+    vec3 n=foot-ray*sqrt(h);
+    P=ball.xyz+n*ball.w;
+    return n;
+  }
+  if(h<-.19)discard;
+  vec3 U=normalize(cross(N,abs(N.z)<.87?vec3(0,0,1):vec3(0,1,0)));
+  float t=sqrt(max(.0001,h+.19));
+  for(int j=0;j<8;j++){
+    vec4 f=fieldValue(foot-ray*t,U);
+    t-=.5*f.w/max(.003,-dot(f.xyz,ray));
+    if(t<-.16)discard;
+  }
+  vec3 x=foot-ray*t;
+  vec4 g=fieldValue(x,U);
+  if(abs(g.w)>.0004)discard;
+  P=ball.xyz+x*ball.w;
+  return normalize(g.xyz);
+}
+`;
+  const pass=head+common+`
+void main(){place(light);gl_Position=vec4(sunSpace(Q),1.);}
+`;
+  const depth=head+hit+`
+void main(){intersectBody(-light[2]);gl_FragDepth=.5+.5*sunSpace(P).z;}
+`;
+  const vert=head+common+`
+uniform mat3 frame;
+uniform vec3 center;
+uniform vec4 proj;
+out vec3 eye;
+void main(){
+  place(frame);
+  eye=center+proj.w*frame[2];
+  vec3 p=(Q-center)*frame;
+  float z=proj.w-p.z;
+  gl_Position=vec4(p.xy*proj.xy*proj.w+vec2(0.,z*proj.z),z*1.001-.15,z);
+}
+`;
+  const frag=head+hit+`
+precision highp sampler2DShadow;
+precision highp sampler3D;
+uniform sampler2DShadow shade;
+uniform sampler3D field;
+uniform vec4 fruit[4];
+uniform vec3 anchor[4];
+uniform int mode;
+uniform vec2 pixels;
+in vec3 eye;
+uniform mat3 frame;
+out vec4 color;
+float sat(float x){return clamp(x,0.,1.);}
+float sq(float x){return x*x;}
+vec3 noise3(vec3 q){return texture(field,q/${noiseSide}.0).rgb*2.-1.;}
+vec3 noise2(vec2 q){return noise3(vec3(q,1.5));}
+float dither(){return fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));}
+// A contact shadow for the stalks and thin sepals. Wide penumbrae on the
+// porcelain and table are estimated separately from the bowl and fruit.
+float shadow(vec3 n,float radius){
+  float grazing=1.-clamp(dot(n,light[2]),0.,1.);
+  float texel=5.28/float(textureSize(shade,0).x);
+  vec3 p=.5+.5*sunSpace(P+(.004+.32*texel+(.012+.79*texel)*grazing)*n);
+  if(any(lessThan(p.xy,vec2(.002)))||any(greaterThan(p.xy,vec2(.998))))return 1.;
+  p.z-=.00055+max(0.,texel-.014)*.055;
+  float a=dither()*6.283,vis=0.;
+  vec2 D=vec2(cos(a),sin(a))*radius;
+  for(int i=0;i<16;i++){
+    vis+=texture(shade,p+vec3(sqrt(float(i)+.5)*D,0.));
+    D=mat2(-.73737,.67549,-.67549,-.73737)*D;
+  }
+  return vis*.0625;
+}
+// A diffused window, a transom and a narrow secondary light.
+float pane(vec3 ray,float width){
+  vec3 d=ray*light;
+  vec2 p=d.xy/max(.18,d.z);
+  float a=1.-smoothstep(.41-width,.41+width,abs(p.x));
+  float b=1.-smoothstep(.275-width,.275+width,abs(p.y));
+  float bar=1.-smoothstep(.008,.017+width*.6,abs(p.x+.084));
+  float top=1.-smoothstep(.004,.012+width*.5,abs(p.y-.117));
+  return a*b*sat(5.*d.z)*(1.-.51*bar)*(1.-.29*top);
+}
+float strip(vec3 d,float width){
+  vec3 q=d-vec3(.863,.416,-.289);
+  return exp(-dot(q*q,vec3(51.,150.,7.))*width);
+}
+float gloss(vec3 r,vec3 d,float power){
+  return pow(sat(dot(r,d)),power);
+}
+vec3 table(vec3 v){
+  vec2 p=mat2(.985,.173,-.173,.985)*P.xz;
+  vec3 g=noise2(p*vec2(.32,1.15));
+  vec3 h=noise2(p*vec2(.58,4.1));
+  p.y+=.118*g.r+.043*h.g+.029*sin(p.x*.84+p.y*.5);
+  vec3 a=noise2(p*vec2(1.25,16.));
+  vec3 b=noise2(p*vec2(1.97,89.));
+  vec3 c=noise2(p*vec2(7.,184.));
+  vec3 d=noise2(p*vec2(57.,417.));
+  float pore=smoothstep(.23,.71,b.b*.45+c.g*.86+d.b*.24);
+  float rings=sin(47.*p.y+2.*a.r+4.*g.b+1.4*b.g);
+  vec3 swirls=noise2(p*vec2(.28,2.7)+vec2(.13*h.g,.16*g.r));
+  float band=abs(sin(12.*p.y+1.83*swirls.x+.26*a.b+1.2*sin(.53*p.x-1.2*p.y)));
+  float t=.525+.18*g.g+.12*h.g+.048*rings+.139*a.r+.13*b.y+.15*c.x+.10*d.g-.28*pore;
+  t-=.104*(1.-smoothstep(.0,.48,band))+.046*(1.-smoothstep(.0,.22,band));
+  vec3 wood=mix(vec3(.163,.069,.047),vec3(.566,.294,.172),t);
+  float radius=length(P.xz);
+  float umbra=length(P.xz+light[2].xz*(1.74/light[2].y));
+  float clear=smoothstep(2.43,4.15,umbra);
+  float ao=smoothstep(1.08,4.45,radius);
+  vec3 r=reflect(-v,normalize(vec3(.035*d.g+.018*a.r,1.,.092*b.b+.087*c.r)));
+  float spec=gloss(r,light[2],4.)*.107+pane(r,.25)*.085;
+  wood=wood*(.38+.62*ao)*(.49+.51*clear)+vec3(1.,.99,.96)*(spec*clear+.028*ao);
+  return wood*(1.-.32*smoothstep(3.,11.,radius));
+}
+// Diffuse occlusion and red bounce from the four nearby fruits.
+vec3 porcelain(vec3 n,vec3 v){
+  float direct=sat(dot(n,light[2])),ao=1.,lit=1.,bounce=0.,mirror=0.;
+  vec3 grain=noise3(P*146.);
+  vec3 r=reflect(-v,normalize(n+.0039*grain+.005*noise3(P*4.)));
+  for(int j=0;j<4;j++){
+    vec3 q=fruit[j].xyz-P;
+    float R=fruit[j].w,d=length(q),z=dot(q,light[2]);
+    float gap=max(0.,d-R),cone=sat(dot(n,q)/d+.08);
+    float mask=cone*sq(sat(R/d));
+    ao*=1.-mask*(.32+.63*exp(-gap*6.));
+    ao*=1.-.315*exp(-gap*2.95);
+    float shadowDistance=length(q-z*light[2]);
+    ao*=1.-.105*smoothstep(.0,.32,z)*(1.-smoothstep(.4,1.4,shadowDistance));
+    bounce+=mask;
+    float pen=.034+.32*max(.05,z);
+    lit*=1.-smoothstep(.05,.52,z)*(1.-smoothstep(R-pen,R+pen,length(q-z*light[2])));
+    mirror+=smoothstep(.25,.98,dot(r,q)/d)*mask;
+  }
+  float radius=length(P.xz),inner=smoothstep(.17,.27,tag.w)*(1.-smoothstep(.46,.6,tag.w));
+  float wall=sat((2.-P.y)*.59);
+  float rim=smoothstep(2.95,3.24,radius);
+  float cavity=1.-.11*wall;
+  vec3 diffuse=vec3(.85,.849,.841)*(.78+.19*n.y)+vec3(.375,.339,.289)*direct*lit;
+  diffuse*=cavity*(.177+.823*pow(ao,.84))*(.59+.41*smoothstep(.02,.95,P.y));
+  diffuse*=vec3(1.,1.-.041*bounce,1.-.061*bounce);
+  diffuse+=vec3(.127,.012,.004)*bounce*ao+vec3(.098,.013,.009)*mirror;
+  float refl=pane(r,.023)*.54+strip(r,3.7)*.46+gloss(r,light[2],14.)*.069;
+  refl+=.23*gloss(r,normalize(vec3(-.99,.25,-.12)),86.)+.13*gloss(r,normalize(vec3(.8,.54,-.1)),59.);
+  float facing=sat(dot(n,v));
+  diffuse+=vec3(.06,.067,.079)*pow(1.-facing,3.);
+  diffuse+=vec3(.026,.019,.016)*smoothstep(1.6,1.97,P.y);
+  diffuse+=.008*grain.g+.0026*sin(radius*136.)*inner;
+  return diffuse+vec3(1.,.984,.948)*refl*ao+vec3(.06,.048,.038)*rim;
+}
+vec3 skin(int i,vec3 n,vec3 v,bool wet){
+  vec3 pos=fruit[i].xyz;
+  vec3 f=normalize(P-pos);
+  vec3 a=noise3(P*4.7),b=noise3(P*17.6),g=noise3(P*69.);
+  vec3 c=noise3(P*136.),d=noise3(P*279.);
+  float pigment=.244*a.x+.177*b.y+.21*g.y+.26*c.g+.19*d.r;
+  float speck=smoothstep(.48,1.04,g.x+.61*c.y+.35*d.z);
+  vec3 fine=.005*g+.012*c+.009*d;
+  vec3 N=normalize(n+.012*a+.006*b+fine);
+  vec3 r=reflect(-v,N),sun=light[2];
+  float facing=sat(dot(N,v)),rim=pow(1.-facing,3.);
+  float shadowing=shadow(n,.00061);
+  float lambert=dot(N,sun),wrap=sat(.54+.495*lambert);
+  float collar=length(P-anchor[i]);
+  float occlusion=.69+.31*smoothstep(.09,.45,collar);
+  float visible=1.;
+  for(int j=0;j<4;j++){
+    if(i==j)continue;
+    vec3 q=fruit[j].xyz-P;
+    float R=fruit[j].w,dist=length(q),weight=sat(dot(n,q)/dist+.14);
+    occlusion*=1.-.65*weight*pow(sat(R/dist),3.7);
+    visible*=1.-.78*smoothstep(.54,1.,dot(q,r)/dist)*sq(sat(R/dist));
+  }
+  float floorY=.31+.045*dot(P.xz,P.xz)+.0129*sq(dot(P.xz,P.xz));
+  occlusion*=.55+.45*smoothstep(.0,.47,P.y-floorY);
+  float orange=i==0?.74:i==1?.16:i==2?.49:.29;
+  vec3 pulp=mix(vec3(.882,.052,.026),vec3(1.,.229,.028),orange);
+  pulp+=vec3(.063,.051,.017)*pigment+vec3(.092,.093,.025)*speck;
+  float fleck=smoothstep(.69,.98,g.z+.31*c.b);
+  pulp+=vec3(.111,.118,.03)*fleck;
+  pulp+=vec3(.005,.169,.004)*(1.-smoothstep(.12,.49,collar+.038*a.r+.021*b.r));
+  float sky=.73+.26*f.y;
+  vec3 scattered=pulp*vec3(.407+.614*wrap,.215+.76*wrap,.254+.75*wrap);
+  scattered*=vec3(.78+.22*sky,.61+.39*sky,.56+.44*sky);
+  scattered*=vec3(.79,.65,.72)+vec3(.21,.35,.28)*shadowing;
+  scattered+=vec3(.115,.013,.002)*(1.-sat(f.y+.79));
+  scattered*=occlusion;
+  scattered+=vec3(.067,.015,.003)*pow(1.-facing,2.)*visible;
+  scattered+=vec3(.028,.025,.019)*gloss(r,normalize(vec3(-.18,.74,.64)),6.);
+  float fres=.64+1.16*rim;
+  float glossiness=.92+.095*b.z+.069*c.y;
+  vec3 window=vec3(1.,.988,.952)*(gloss(r,sun,13.)*.137+gloss(r,sun,72.)*.195+pane(r,.174)*.603);
+  window+=vec3(.92,.955,1.)*(.34*strip(r,.73)+.104*gloss(r,normalize(vec3(.7,.66,.04)),36.)+.063*gloss(r,vec3(.72,.62,-.31),10.));
+  vec3 refl=window*(.31+.69*shadowing)*visible*glossiness*fres;
+  refl+=vec3(1.,.81,.68)*(.141*rim+.046*smoothstep(.23,.8,-r.y))*visible;
+  vec3 tomato=scattered+refl;
+  if(!wet)return tomato;
+  // A clear bead with a dark lip, a red caustic and a sharp window glint.
+  vec3 R=reflect(-v,N);
+  float edge=1.-sat(dot(n,v));
+  float bottom=pow(sat(dot(n,normalize(v-.66*sun))),7.);
+  vec3 base=scattered+refl*.64;
+  base*=.78+.17*facing-.48*edge;
+  base+=vec3(.38,.21,.11)*bottom+.16*sq(edge);
+  return base+vec3(.98,.99,1.)*(pane(R,.046)*.96+.46*strip(R,1.5)+.52*gloss(R,sun,35.));
+}
+vec3 calyx(vec3 n,vec3 v,bool stem){
+  vec3 a=noise3(P*16.),b=noise3(P*79.),c=noise3(P*224.);
+  vec3 m=normalize(n+.085*b+.065*c);
+  float u=tag.z,t=tag.w;
+  float lit=shadow(m,.00069);
+  float leaf=stem?.36+.205*sin(38.*u+1.7*a.g):.53+.17*t-.15*abs(u);
+  float mid=stem?0.:1.-smoothstep(.012,.126,abs(u+.019*b.g));
+  float fibers=stem?.0:sin(37.*u+4.*sin(t*5.)+1.4*b.y+.92*c.g);
+  leaf+=.27*a.g+.19*b.x+.19*c.y+.078*fibers+.212*mid;
+  vec3 green=mix(vec3(.052,.119,.023),vec3(.366,.477,.104),sat(leaf));
+  if(stem&&t>1.5)green=mix(vec3(.51,.469,.222),vec3(.324,.325,.089),smoothstep(.4,.98,u))+.11*b.b+.1*c.r;
+  if(!stem)green=mix(green,vec3(.49,.315,.088),smoothstep(.92,1.,t)*.41);
+  float diff=dot(m,light[2]);
+  float spec=gloss(reflect(-v,m),light[2],19.);
+  green*=vec3(.52,.57,.48)+vec3(.62,.59,.37)*(max(0.,diff)+.36*max(0.,-diff))*(.31+.69*lit);
+  green+=vec3(.12,.02,.006)*sat(-m.y);
+  return green+.14*spec*lit+.063*pow(1.-sat(dot(m,v)),4.);
+}
+void main(){
+  int k=int(tag.x+.5),i=int(tag.y+.5);
+  vec3 v=normalize(eye-Q),n=intersectBody(-v);
+  vec3 rim=cross(dFdx(Q),dFdy(Q));
+  if(k==3 && dot(n,n)<.6 && dot(rim,rim)>1e-22)n=rim;
+  n=normalize(n);
+  gl_FragDepth=1.0005-.075/dot(eye-P,frame[2]);
+  vec3 c;
+  if(mode==1){
+    float w=.49+.34*sat(dot(n,light[2]))+.08*n.y;
+    if(k==2||k==3||k==4)w*=.71+.29*shadow(n,.00064);
+    c=(k==0?vec3(.42,.39,.36):vec3(1.,.975,.932))*w;
+  }
+  else if(k==0)c=table(v);
+  else if(k==1&&mode<3)c=porcelain(n,v);
+  else if(mode>=3&&k==1){
+    vec2 uv=vec2(tag.y,tag.z*16.);
+    vec3 g=vec3(uv,uv.x+uv.y);
+    vec3 d=abs(fract(g-.5)-.5)/max(fwidth(g),vec3(.00001));
+    float edge=1.-smoothstep(.08,.75,min(min(d.x,d.y),d.z));
+    c=mix(porcelain(n,v),vec3(.16,.23,.13),.58*edge);
+  }
+  else if(mode>=3&&k==3){
+    vec2 res=mode==3?vec2(2,7):mode==4?vec2(2,8):vec2(4,12);
+    vec2 uv=vec2(tag.z*.5+.5,tag.w)*res;
+    vec3 g=vec3(uv,uv.x+uv.y);
+    vec3 d=abs(fract(g-.5)-.5)/max(fwidth(g),vec3(.0001));
+    float edge=1.-smoothstep(.015,.46,min(min(d.x,d.y),d.z));
+    c=mix(.72*calyx(n,v,false),vec3(1.,.94,.64),.86*edge);
+  }
+else if(k==2||k==5)c=skin(i,n,v,k==5);
+  else c=calyx(n,v,k==4);
+  vec2 screen=gl_FragCoord.xy/pixels-.5;
+  c*=1.-.39*dot(screen,screen);
+  c+=vec3((dither()-.5)*.009);
+  c=mix(c,1.-.107*exp(-(c-.893)/.107),step(.893,c));
+  color=vec4(c,1.);
+}`;
+  return {pass,depth,vert,frag};
+})();
+// A fixed side window. All camera controls orbit the same tabletop.
+globalThis.BowlRenderer=function(canvas,initial){
+  'use strict';
+  const g=canvas.getContext('webgl2',{alpha:false,antialias:true});
+  if(!g)throw Error('WebGL 2');
+  let size=initial??shadowSide;
+  const T=g.TEXTURE_2D,V=g.TEXTURE_3D;
+  function program(v,f){
+    const p=g.createProgram();
+    for(const [source,type] of [[v,g.VERTEX_SHADER],[f,g.FRAGMENT_SHADER]]){
+      const s=g.createShader(type);
+      g.shaderSource(s,source);g.compileShader(s);
+      if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));
+      g.attachShader(p,s);g.deleteShader(s);
+    }
+    g.linkProgram(p);
+    if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
+    const loc={};
+    for(const k of ['proj','frame','center','light','mode','fruit[0]','field','shade','anchor[0]','pixels']){
+      const u=g.getUniformLocation(p,k);
+      if(u!==null)loc[k]=u;
+    }
+    return {p,u:loc};
+  }
+  const S=BowlShaders,depth=program(S.pass,S.depth),art=program(S.vert,S.frag);
+  const fb=g.createFramebuffer();
+  function texture(i,t,mip,wrap){
+    g.activeTexture(g.TEXTURE0+i);const map=g.createTexture();g.bindTexture(t,map);
+    g.texParameteri(t,g.TEXTURE_MIN_FILTER,mip?g.LINEAR_MIPMAP_LINEAR:g.LINEAR);
+    g.texParameteri(t,g.TEXTURE_MAG_FILTER,g.LINEAR);
+    g.texParameteri(t,g.TEXTURE_WRAP_S,wrap);g.texParameteri(t,g.TEXTURE_WRAP_T,wrap);return map;
+  }
+  const shadow=texture(0,T,false,g.CLAMP_TO_EDGE);
+  g.texImage2D(T,0,g.DEPTH_COMPONENT16,size,size,0,g.DEPTH_COMPONENT,g.UNSIGNED_SHORT,null);
+  g.texParameteri(T,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE);
+  g.texParameteri(T,g.TEXTURE_COMPARE_FUNC,g.LEQUAL);
+  g.bindFramebuffer(g.FRAMEBUFFER,fb);
+  g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,T,shadow,0);
+  g.drawBuffers([g.NONE]);g.readBuffer(g.NONE);
+  if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('shadow');
+  g.bindFramebuffer(g.FRAMEBUFFER,null);
+  const noise=new Uint8Array(noiseSide**3*4);
+  let seed=4429;
+  for(let i=0;i<noise.length;i++){
+    seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;
+    noise[i]=seed>>>24;
+  }
+  texture(1,V,true,g.REPEAT);
+  g.texImage3D(V,0,g.RGBA8,noiseSide,noiseSide,noiseSide,0,g.RGBA,g.UNSIGNED_BYTE,noise);g.generateMipmap(V);
+  let last=null,hit=[];
+  function setShadow(side){
+    if(side===size)return;
+    size=side;
+    g.activeTexture(g.TEXTURE0);g.bindTexture(T,shadow);
+    g.texImage2D(T,0,g.DEPTH_COMPONENT16,size,size,0,g.DEPTH_COMPONENT,g.UNSIGNED_SHORT,null);
+    g.bindFramebuffer(g.FRAMEBUFFER,fb);
+    if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('shadow');
+    g.bindFramebuffer(g.FRAMEBUFFER,null);last=null;
+  }
+  function upload({data,faces,fruit,anchors,signature,arc,opaque,drops}){
+    const vao=g.createVertexArray(),v=g.createBuffer(),e=g.createBuffer();
+    g.bindVertexArray(vao);
+    g.bindBuffer(g.ARRAY_BUFFER,v);g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);
+    for(let i=0;i<3;i++){
+      g.vertexAttribPointer(i,i===2?4:3,g.SHORT,false,20,6*i);
+      g.enableVertexAttribArray(i);
+    }
+    g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,e);g.bufferData(g.ELEMENT_ARRAY_BUFFER,faces,g.STATIC_DRAW);
+    g.bindVertexArray(null);g.bindBuffer(g.ARRAY_BUFFER,null);
+    const parts=[0,0,0,0,0,0];
+    for(let j=6;j<data.length;j+=10)parts[data[j]]+=20;
+    for(const i of faces)parts[data[i*10+6]]+=2;
+    return {vao,v,e,fruit,anchors,arc,indexType:g.UNSIGNED_SHORT,count:faces.length,opaque,signature,parts,drops,bytes:faces.byteLength+data.byteLength};
+  }
+  function release(m){
+    if(m===last)last=null;
+    g.deleteVertexArray(m.vao);g.deleteBuffer(m.v);g.deleteBuffer(m.e);
+  }
+  function basis(a,b){
+    const {cos:C,sin:S}=Math;
+    return [C(a),0,-S(a),-S(a)*S(b),C(b),-C(a)*S(b),S(a)*C(b),S(b),C(a)*C(b)];
+  }
+  const sun=basis(-1.91,.965);
+  function draw(m,leaves,mode,yaw,pitch,zoom,moving,focus=-1){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    const ratio=Math.min(devicePixelRatio||1,2.5,Math.sqrt((moving?620000:3200000)/(w*h)));
+    const W=Math.max(1,Math.round(w*ratio)),H=Math.max(1,Math.round(h*ratio));
+    if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+    const frame=basis(yaw,pitch);
+    const scale=Math.min(w*.142,h*(h<515?.119:.124))*zoom;
+    const lift=0,d=13;
+    const target=[0,1.53,0];
+    if(focus>=0){
+      const t=Math.min(1,Math.max(0,(zoom-1.05)/1.12)),b=t*t*(3-2*t);
+      for(let i=0;i<3;i++)target[i]+=b*(.34*m.fruit[4*focus+i]+.66*m.anchors[3*focus+i]-target[i]);
+    }
+    hit=[];
+    for(let i=0;i<4;i++){
+      const dx=m.fruit[4*i]-target[0],dy=m.fruit[4*i+1]-target[1],dz=m.fruit[4*i+2]-target[2];
+      const project=j=>dx*frame[j]+dy*frame[j+1]+dz*frame[j+2];
+      const depth=d-project(6),f=d*scale/depth;
+      hit.push({x:.5*w+project(0)*f,y:.5*h*(1-lift)-project(3)*f,r:f*m.fruit[4*i+3],depth,i});
+    }
+    hit.sort((a,b)=>a.depth-b.depth);
+    g.enable(g.DEPTH_TEST);g.bindVertexArray(m.vao);
+    if(last!==leaves){
+      // The drops are transparent to the shadow pass.
+      g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,size,size);
+      g.clear(g.DEPTH_BUFFER_BIT);g.useProgram(depth.p);
+      g.uniformMatrix3fv(depth.u.light,false,sun);
+      g.drawElements(g.TRIANGLES,m.opaque-m.arc,g.UNSIGNED_SHORT,m.arc*2);
+      g.bindVertexArray(leaves.vao);
+      g.drawElements(g.TRIANGLES,leaves.count,leaves.indexType,0);
+      g.bindVertexArray(m.vao);
+      g.bindFramebuffer(g.FRAMEBUFFER,null);last=leaves;
+    }
+    g.viewport(0,0,W,H);g.clearColor(.17,.084,.035,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+    const {p,u}=art;g.useProgram(p);
+    g.uniformMatrix3fv(u.frame,false,frame);g.uniformMatrix3fv(u.light,false,sun);
+    g.uniform4f(u.proj,2*scale/w,2*scale/h,lift,d);
+    g.uniform3fv(u.center,target);
+    g.uniform4fv(u['fruit[0]'],m.fruit);g.uniform3fv(u['anchor[0]'],m.anchors);
+    g.uniform1i(u.mode,mode);g.uniform1i(u.field,1);g.uniform1i(u.shade,0);
+    g.uniform2f(u.pixels,W,H);
+    g.drawElementsInstanced(g.TRIANGLES,m.arc,g.UNSIGNED_SHORT,0,sectors);
+    g.drawElements(g.TRIANGLES,m.count-m.arc,g.UNSIGNED_SHORT,m.arc*2);
+    g.bindVertexArray(leaves.vao);
+    g.drawElements(g.TRIANGLES,leaves.count,leaves.indexType,0);
+    g.bindVertexArray(null);
+  }
+  function pick(x,y){
+    return hit.find(t=>Math.hypot(x-t.x,y-t.y)<t.r*1.06)?.i??-1;
+  }
+  return {upload,draw,release,pick,setShadow};
+};
+
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('view');
+const seed=20261224,signatures=[],nf=n=>n.toLocaleString('ja-JP');
+
+const htmlBytes=47228/*fileSize*/,uniformAllowance=1024;
+const label=['遠景','中景','近景'];
+let renderer,body,leaves,heights,level=-1,zoom=1,yaw=-.11,pitch=1.01,focus=-1,compact=false,plain=false,wire=false,frame=0,busy=false;
+const pointers=new Map();
+function selected(){
+ if(zoom>=1.86||level===2&&zoom>1.57)return 2;
+ if(zoom<=.65||level===0&&zoom<.78)return 0;
+ return 1;
+}
+function meter(){
+ const budget=compact?250000:500000,S=compact?smallShadow:shadowSide;
+ let noise=0;
+ for(let n=noiseSide;n>=1;n=Math.floor(n/2))noise+=4*n**3;
+ const geometry=body.bytes+leaves.bytes,shadow=S*S*2,file=htmlBytes+uniformAllowance;
+ const total=geometry+noise+shadow+file;
+ const triangles=(body.count+body.arc*(sectors-1)+leaves.count)/3;
+ const bytes=v=>nf(v)+' B';
+ $('label').textContent=label[level]+'の容量';
+ $('size').textContent=(total/1000).toFixed(1)+' KB';
+ $('gain').textContent=total<=budget?'残り '+bytes(budget-total):'超過 '+bytes(total-budget);
+ $('actual').textContent=nf(triangles)+' 三角形';
+ $('dim').textContent=S+' × '+S;
+ const p=body.parts;
+ for(const [k,v] of Object.entries({total,mesh:geometry,noise,shadow,file,bowl:p[1],fruit:p[2]+p[5],leaves:leaves.bytes+p[4],table:p[0]}))$(k).textContent=bytes(v);
+ for(const [k,v] of Object.entries({forms:geometry,tex:noise,shade:shadow,misc:file}))$(k).style.width=(v*100/budget)+'%';
+ $('method').textContent='表示中の頂点・インデックス、質感用の '+noiseSide+'³ RGBA8 画像と全縮小段階、16ビットの影画像、未圧縮HTML '+bytes(htmlBytes)+' と描画設定用の予備枠 '+bytes(uniformAllowance)+' を合算しています。三角形数は繰り返し描画した分を含みます。';
+}
+function refresh(l){
+ const source=BowlModel(seed,l,heights);
+ if(leaves)renderer.release(leaves);
+ leaves=renderer.upload(source);level=l;
+ const s=leaves.signature,match=signatures[l]===s,first=!signatures[l];
+ if(first)signatures[l]=s;
+ $('state').textContent=label[l]+'のへた　'+nf(leaves.count/3)+' 三角形　·　'+(first?'初回生成':match?'再生成で初回と一致':'再生成で差異あり');
+ meter();
+}
+function budget(next){
+ compact=next;press('full',!next);press('half',next);
+ if(renderer&&body){renderer.setShadow(next?smallShadow:shadowSide);if(leaves)meter();draw()}
+}
+$('full').onclick=()=>budget(false);
+$('half').onclick=()=>budget(true);
+function paint(){
+ frame=0;
+ if(!renderer||!body)return;
+ const l=selected();
+ if(l!==level)refresh(l);
+
+ renderer.draw(body,leaves,plain?1:wire?3+level:2,yaw,pitch,zoom,pointers.size>0||busy,focus);
+ $('status').hidden=true;
+}
+function draw(){if(!frame)frame=requestAnimationFrame(paint)}
+function press(id,v){$(id).setAttribute('aria-pressed',String(v))}
+function magnify(z){
+ zoom=Math.round(Math.min(3.8,Math.max(.3,z))*100)/100;
+ if(zoom<=1.04)focus=-1;
+ else if(zoom>1.04&&focus<0)focus=0;
+ $('zoom').value=zoom;$('value').textContent=zoom.toFixed(2)+'×';
+ press('far',zoom===.5);press('mid',zoom===1);press('near',zoom===2.85);
+ draw();
+}
+function aim(i){focus=i;magnify(i<0?1:2.85)}
+$('near').onclick=()=>{yaw=-.47;pitch=1.04;aim(0)};
+$('mid').onclick=()=>{yaw=-.11;pitch=1.01;aim(-1)};
+$('far').onclick=()=>magnify(.5);
+$('reverse').onclick=()=>{yaw+=Math.PI;draw()};
+$('wire').onclick=()=>{wire=!wire;plain=false;press('wire',wire);press('plain',false);draw()};
+$('plain').onclick=()=>{plain=!plain;wire=false;press('plain',plain);press('wire',false);draw()};
+
+let settle;
+function scrub(v){
+ busy=true;clearTimeout(settle);magnify(v);
+ settle=setTimeout(()=>{busy=false;draw()},140);
+}
+$('zoom').oninput=e=>scrub(Number(e.target.value));
+function rotate(dx,dy){yaw+=dx;pitch=Math.max(.15,Math.min(1.565,pitch+dy));draw()}
+const span=()=>{const [a,b]=pointers.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+canvas.onpointerdown=e=>{
+ if(e.button!==0||pointers.size>=2)return;
+ canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,drag:0});
+ if(pointers.size===2)for(const p of pointers.values())p.drag=10;
+};
+canvas.onpointermove=e=>{
+ const p=pointers.get(e.pointerId);if(!p)return;
+ const before=pointers.size===2?span():0,dx=e.clientX-p.x,dy=e.clientY-p.y;
+ p.x=e.clientX;p.y=e.clientY;p.drag+=Math.hypot(dx,dy);
+ if(before)magnify(zoom*span()/before);
+ else rotate(-.007*dx,.007*dy);
+};
+function release(e){
+ const p=pointers.get(e.pointerId);
+ if(!p)return;pointers.delete(e.pointerId);
+ if(e.type==='pointerup'&&p.drag<6&&renderer){
+  const r=canvas.getBoundingClientRect();
+  aim(focus>=0?-1:renderer.pick(e.clientX-r.left,e.clientY-r.top));
+ }
+ draw();
+}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release;
+canvas.addEventListener('wheel',e=>{e.preventDefault();scrub(zoom*Math.exp(-e.deltaY*(e.deltaMode ? .04 : .002)))},{passive:false});
+window.onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.target===$('zoom'))return;
+ if(e.key.startsWith('Arrow')){e.preventDefault();rotate((+(e.key==='ArrowRight')-(e.key==='ArrowLeft'))*.14,(+(e.key==='ArrowUp')-(e.key==='ArrowDown'))*.1)}
+ if(['1','2','3'].includes(e.key))$(['far','mid','near'][+e.key-1]).click();
+ if(e.key==='+'||e.key==='=')magnify(zoom+.15);
+ if(e.key==='-')magnify(zoom-.15);
+};
+window.onresize=draw;
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer=null;body=leaves=null;level=-1;$('status').hidden=false;$('status').textContent='描画の復元中…'});
+canvas.addEventListener('webglcontextrestored',start);
+function start(){
+ try{
+  renderer=BowlRenderer(canvas,compact?smallShadow:shadowSide);
+  const m=BowlModel(seed);
+  heights=m.heights;body=renderer.upload(m);
+  magnify(zoom);
+ }catch(err){console.error(err);$('status').textContent='WebGL 2 が使えるブラウザで開いてください。'}
+}
+function openPreset(){
+ const hash=window.location?.hash;
+ if(hash==='#left')$('near').click();
+ if(hash==='#reverse'){ $('mid').click();$('reverse').click() }
+ if(hash==='#light')budget(true);
+}
+window.onhashchange=openPreset;
+openPreset();
+requestAnimationFrame(start);
+})();
+</script>
 </body>
 </html>

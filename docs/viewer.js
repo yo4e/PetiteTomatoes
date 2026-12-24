@@ -83,7 +83,7 @@
     },0);
     if(!workerEnabled){sync();return;}
     try{
-      worker=new Worker('generator.js?v=2');
+      worker=new Worker('../generator.js?v=2');
       worker.onmessage=e=>done(e.data);
       worker.onerror=e=>{
         if(id!==token)return;

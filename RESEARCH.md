@@ -1,8 +1,8 @@
 # Petite Tomatoes の先行研究と実装例
 
-[README](README.md)　·　[コンセプトと実験計画](CONCEPT.md)　·　[文献集（BibTeX）](references.bib)
+[README](README.md)　·　[コンセプトと実験計画](CONCEPT.md)　·　[容量の測り方](BUDGET.md)　·　[文献集（BibTeX）](references.bib)
 
-**調査日　2026年12月24日**　｜　論文16本と、技術報告・開発記録・公開実装
+**調査日　2026年12月24日**　｜　論文19本、プレプリント1本、技術報告・開発記録・公開実装
 
 ## 調べたこと
 
@@ -10,7 +10,27 @@
 
 検証する価値があるのは、これらを一つの自然物でつなぐときの挙動だ。例えば、対岸からは模様に見えた岩の割れ目が、近づくと同じ位置で立体になり、反対側から戻っても同じ形に現れるか。保存量、計算時間、見た目の変化を同時に比べたい。
 
-## 最初に見る三つの資料
+## 視覚と聴覚に、それぞれ何バイト使うか
+
+[湖畔](https://yo4e.github.io/PetiteTomatoes/lake/)で木に背を向けたとき、葉が画面から消えても、葉擦れは背後から聞こえてほしい。枝の形をいつまで持つかと、音をどこから鳴らすかは、別々に判断する必要がある。
+
+Petite Tomatoes では、**実行中に保持するシーンデータを視覚 500,000 B、聴覚 500,000 B に収める**ことを目標にする。各枠を独立に評価する。例えば視覚 600,000 B、聴覚 300,000 B なら、合計は 1 MB 未満でも視覚の目標を超える。端末全体のメモリ使用量や配信ファイルの大きさは別に記録する。
+
+| 先例 | 何に上限を置くか | 湖畔で試すなら |
+| --- | --- | --- |
+| [Grelaud ほか、2009、4.1節・図4](https://www.cg.tuwien.ac.at/research/publications/2009/GRELAUD-2009-EPA/GRELAUD-2009-EPA-Preprint.pdf#page=4)　`Grelaud2009` | **処理時間の見積もり（ms）**。物体の光沢を描く精度と衝突音を合成する精度を組み合わせ、知覚上の品質が高い組を選ぶ。 | 足が水に触れる瞬間、波紋と水音の精度を一緒に変えて違和感を比べる。 |
+| [Tsingos ほか、2004、図1・6節](https://www-sop.inria.fr/reves/Basilic/2004/TGD04/TsingosSiggraph04.pdf)　`Tsingos2004` | **同時に空間処理する音源数**。聞き取れない音を外し、残りをグループにまとめ、代表音源を処理チャンネルに割り当てる。 | 遠い林の葉擦れをまとめる。音源数を減らしたとき、保持する音声データも減ったかを別に測る。 |
+| Unreal Engine の[テクスチャ設定](https://dev.epicgames.com/documentation/en-us/unreal-engine/texture-streaming-configuration-in-unreal-engine)と[音声設定](https://dev.epicgames.com/documentation/en-us/unreal-engine/platform-audio-settings-in-unreal-engine)　`EpicTexture`・`EpicAudio` | **用途別のメモリ容量**。テクスチャの `r.Streaming.PoolSize`（MB）と音声ストリームの `Max Cache Size`（KB）を別々に設定できる。各設定が管理する範囲は限られる。 | 画像や音声のキャッシュに加えて、生成した頂点列や展開後の波形がどこに残るかを追う。 |
+| [.kkrieger 開発者の記録、2004](https://www.flipcode.com/archives/04-20-2004.shtml)　`Giesen2004` | **配布する実行ファイルの大きさ**。96k ゲーム部門の作品で、テクスチャとモデルを手続き的に生成する。 | [岩](https://yo4e.github.io/PetiteTomatoes/rock/)の生成器を送る量と、生成した岩が占める量を分けて比べる。 |
+
+処理時間とチャンネル数を節約しても、元の音を全部保持していれば波形の容量は変わらない。小さな配布物でも、展開すれば大きくなる。ここで比べたいのは、[二つの上限](BUDGET.md)を守りながら、視界の外に出た物の音を保ち、振り返ったときにその姿を同じ場所に復元できるかだ。今回の調査では、この条件と同じ上限を組み合わせて評価した資料は見つからなかった。
+
+### 音を風景のどこに置くか
+
+- **2003**　[土橋宜典ほか、空気の流れが生む音](https://imelab.jp/doba/projects/aerodynamic_sound/aero_sound.htm)。流体計算であらかじめ用意した音の素材を使い、物の動きや風速に応じた音を作る。湖畔では枝の揺れと風音に同じ風速を与える手掛かりになる。　`Dobashi2003`
+- **2026、プレプリント**　[Yoshida ほか、Scene2Sound](https://masaki-lmd.github.io/scene2sound/)。複数の視点で見た同じ物体を対応づけ、音源を三次元空間の位置に固定する。手続き生成の森では、木を作り直した後も同じ枝の方向から鳥の声が聞こえるかを確かめたい。　`Yoshida2026`
+
+## 形と模様の使い分けを比べる三つの資料
 
 | 見る場所 | 実証・紹介されていること | 今回さらに確かめたいこと |
 | --- | --- | --- |

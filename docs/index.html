@@ -1,94 +1,117 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#efeee8">
-  <meta name="description" content="8個のメタボールから生まれる一つの岩。回して、寄って、捨てて、同じ種から作り直す。">
-  <title>石英脈のある岩 · Petite Tomatoes</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23e44a2e'/%3E%3Cpath fill='%23293123' d='M5 6l8 1L17 0l1 6 10 1-8 3 3 5-7-3-7 3 3-5z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="generator.js?v=2"></script>
-  <script defer src="shaders.js?v=2"></script>
-  <script defer src="renderer.js?v=2"></script>
-  <script defer src="viewer.js?v=2"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petite Tomatoes ｜ プチトマト・岩・白樺林の実験室</title>
+<meta name="description" content="見えるものを500 KB、聞こえるものを500 KBに。小さな種と規則から同じ世界を作り直す、Petite Tomatoes の3つの実験をブラウザで体験できます。">
+<meta name="theme-color" content="#faf8f1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23e44a2e'/%3E%3Cpath fill='%23293123' d='M5 6l8 1L17 0l1 6 10 1-8 3 3 5-7-3-7 3 3-6Z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--paper:#faf8f1;--ink:#292b21;--red:#b33821;--leaf:#385332;--sub:#645e50;--line:#d8d4c6}
+body{margin:auto;width:91%;max-width:1340px;color:var(--ink);background:var(--paper);font:15px/1.8 "Hiragino Kaku Gothic ProN","Yu Gothic Medium",sans-serif}
+header,nav,footer,.intro,.index,.name,.extra,.brand{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font:600 25px/1 Georgia,serif;letter-spacing:-.9px;gap:.32em}
+nav,footer,.extra{font-size:13px}
+nav{gap:2em}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--red)}
+a:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+h1,h2,p{margin:0}
+.intro{padding:clamp(36px,4.3vw,74px) 0;align-items:baseline}
+h1,h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.45;letter-spacing:.015em}
+h1{font-size:clamp(28px,3.12vw,48px);font-weight:600}
+h1 span{display:inline-block}
+h1 em{font:italic 1.35em/1 Georgia,serif;color:var(--red);letter-spacing:-.04em;margin-right:.12em}
+.intro p{margin-top:12px;color:var(--sub);text-wrap:pretty}
+.goal{color:var(--leaf);font-weight:600;line-height:1.7;white-space:nowrap;align-self:center}
+.goal small,.index,.num{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.09em}
+.goal small{display:block;color:var(--sub);margin-bottom:4px}
+.goal span{font:normal 1.34em Georgia,serif}
+.index{padding-bottom:12px;color:var(--sub)}
+.index span:last-child{font-weight:400;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,34px)}
+article{display:flex;flex-direction:column}
+.scene{display:block;flex:1}
+.frame{display:block;overflow:hidden;position:relative;border-radius:5px;aspect-ratio:1.43;background:#ece9df}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.num{position:absolute;left:13px;top:13px;border-radius:2px;background:var(--paper);padding:3px 9px;color:var(--ink)}
+.name{margin:19px 0 7px;gap:.5em}
+h2{font-size:clamp(20px,1.82vw,29px)}
+.go{display:grid;place-items:center;flex:none;border:1px solid #a7a697;border-radius:50%;width:36px;height:36px}
+.go svg{width:20px;height:20px}
+.scene:hover .go,.scene:focus-visible .go{color:white;border-color:var(--red);background:var(--red)}
+.scene p{color:var(--sub);font-size:14px}
+.extra{justify-content:flex-start;gap:1.7em;margin-top:14px;color:var(--leaf);flex-wrap:wrap}
+.extra a,footer a{border-bottom:1px solid var(--line);padding:4px 0}
+footer{align-items:baseline;flex-wrap:wrap;margin:clamp(36px,5vw,75px) 0 28px;padding-top:18px;border-top:1px solid var(--line);color:var(--sub)}
+footer div{display:flex;gap:1.5em;flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){
+ img{transition:transform .42s ease}.scene:hover img,.scene:focus-visible img{transform:scale(1.035)}
+}
+@media(max-width:1010px){
+ .intro{display:block}.goal{margin-top:15px;font-size:14px}.goal small{display:inline;margin-right:1em}
+ .intro p{font-size:14px}.go{width:29px;height:29px}.extra{gap:1.1em}
+}
+@media(max-width:760px){
+ body{width:90%;max-width:540px}
+ header{padding:16px 0}.brand{font-size:21px}.brand svg{width:26px;height:26px}nav{gap:1em}
+ .intro{padding:34px 0}.intro p{max-width:29em}
+ h1{font-size:clamp(27px,6.3vw,34px);text-wrap:balance}
+ .grid{grid-template-columns:1fr;gap:38px}
+ h2{font-size:24px}.go{width:34px;height:34px}.name{margin-top:14px}.extra{margin-top:8px;gap:2em}
+ .index{font-size:11px}footer{font-size:12px;gap:1.2em}
+}
+@media(max-width:510px){h1 span{display:block}nav a:first-child{display:none}.goal{font-size:13px}.goal small{margin-right:.55em}.index{letter-spacing:0}}
+</style>
 </head>
 <body>
-  <canvas id="rock" tabindex="0" aria-label="石英脈のある岩の3D標本。ドラッグか矢印キーで回転、プラスとマイナスで拡大縮小、0で視点を戻す。"></canvas>
-  <header>
-    <div class="brand" lang="en">
-      <svg viewBox="0 0 42 42" class="logo" aria-hidden="true">
-        <path fill="#e4482f" d="M21 9C32 5 40 12 39 23C38 34 30 39 20 39C9 39 2 32 2 22C2 11 11 6 21 9Z"/>
-        <path fill="#283927" d="M19 7C18 4 19 1 22 0L24 2Q21 4 22 7Q28 3 34 7L25 10Q29 13 28 17L20 12Q16 16 11 16L16 10L6 8Q12 4 19 7Z"/>
-      </svg>
-      Petite Tomatoes
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol></svg>
+<header>
+  <div class="brand" lang="en"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><path fill="#da442a" d="M16 6C6 3 1 11 2 19c1 7 7 11 14 11s14-5 14-13S24 4 16 6Z"/><path fill="#37532e" d="M15 6 13 1l3-1 1 6 8-3-6 5 6 4-8-2-4 6 1-7-8 2 6-4-4-4Z"/></svg>Petite Tomatoes</div>
+  <nav aria-label="プロジェクト"><a href="https://github.com/yo4e/PetiteTomatoes/blob/main/CONCEPT.md">コンセプト</a><a href="https://github.com/yo4e/PetiteTomatoes">GitHub ↗</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <h1><span><em>1 MB</em>で、どこまで</span><span>世界をつくれるか。</span></h1>
+      <p>遠ざかったら細部を捨てる。近づいたら、同じ種から同じ形をもう一度。</p>
     </div>
-    <div class="tools">
-      <button id="regen" class="glass" title="同じシードから作り直す（R）">
-        <svg viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 0 1 14.3-4L21 9m0-5.8V9h-5.8M20.5 14a8.5 8.5 0 0 1-14.3 4L3 15m5.8 0H3v5.8"/></svg>再生成
-      </button>
-      <button id="about" class="round glass" aria-label="この実験について" title="この実験について">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.3" stroke-width="2"/></svg>
-      </button>
-      <button id="expand" class="round glass" aria-label="全画面" title="全画面（F）" hidden>
-        <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
-      </button>
-    </div>
-  </header>
-  <main>
-    <section class="caption">
-      <div class="kicker" lang="en">SPECIMEN 01</div>
-      <h1>石英脈のある岩</h1>
-      <div class="seed" lang="en">SEED <span>20261224</span></div>
-    </section>
-    <div class="controls">
-      <div class="modes glass" role="group" aria-label="生成段階">
-        <button aria-pressed="false" title="1　メタボールの形だけ">
-          <svg viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="5"/><path d="M12 12.4a5 5 0 1 1 0 6.2M7.1 10.6a5 5 0 1 1 9.8 0"/></svg>原形
-        </button>
-        <button aria-pressed="false" title="2　原形に鉱脈と質感を追加">
-          <svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>岩肌
-        </button>
-        <button aria-pressed="true" title="3　輪郭の欠けと細かな起伏を追加">
-          <svg viewBox="0 0 24 24"><path d="m3 10 5-6 9 1 4 8-4 6-8 1-6-5zM3 10l8 3 6-8M9 20l2-7 6 6"/></svg>細部
-        </button>
-      </div>
-      <div class="hint">
-        <svg viewBox="0 0 24 24"><path d="M4 10.2C-.5 15 6 18 12 18c7.5 0 12.7-3 8-7.8M5.8 6.5A8 8 0 0 1 19 8M9 15l3.5 3L9 21"/></svg>ドラッグで回転
-        <i></i><span id="zoomHint">スクロールで拡大・縮小</span>
-      </div>
-    </div>
-    <div class="navigation">
-      <div class="zoom glass" role="group" aria-label="表示倍率">
-        <button id="minus" aria-label="縮小" title="縮小（−）"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-        <output id="ratio" aria-label="倍率">1.0×</output>
-        <button id="plus" aria-label="拡大" title="拡大（＋）"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
-      </div>
-      <button class="round glass" id="reset" aria-label="視点を戻す" title="視点を戻す（0）">
-        <svg viewBox="0 0 24 24"><path d="M3 9h5m-5 0V4m.2 5a9 9 0 1 1 .3 7"/></svg>
-      </button>
-    </div>
-  </main>
-  <div id="message" role="status" aria-live="polite" hidden></div>
-  <section id="error" hidden>
-    <h2>岩を表示できませんでした</h2>
-    <p>WebGL 2 が使えるブラウザで開いてください。</p>
-    <button onclick="location.reload()" class="glass">再読み込み</button>
-  </section>
-  <dialog aria-labelledby="title">
-    <form method="dialog"><button class="round" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
-    <div class="kicker" lang="en">PETITE TOMATOES &nbsp; / &nbsp; 01</div>
-    <h2 id="title">同じ岩に、もう一度。</h2>
-    <p>8 個の球の影響を重ねて作った岩です。「原形」から「岩肌」に切り替えると、形はそのまま、石英の白い筋や細かな粒が浮かびます。「細部」では縁を削り、表面に起伏を作ります。</p>
-    <p>白い筋が上の縁に届くところを覚えて、<b>0.5×</b> まで離れてみてください。細かな形を捨てます。<b>0.7×</b> まで戻ると、同じ種から再生成します。</p>
-    <dl>
-      <div><dt>表示中の三角形</dt><dd id="faces">—</dd></div>
-      <div><dt>形状の生成時間</dt><dd id="elapsed">—</dd></div>
-      <div><dt>形状のチェックサム</dt><dd id="checksum">—</dd></div>
-      <div><dt>細部の再生成</dt><dd id="result">—</dd></div>
-    </dl>
-    <p class="sub">時間は形状を計算した区間の実測値です。再生成時に頂点・法線・三角形の並びを初回と照合します。<br>矢印キーで回転、＋と−で拡大縮小、0 で視点を戻し、1〜3 で生成段階を切り替えられます。</p>
-    <a href="https://github.com/yo4e/PetiteTomatoes" target="_blank" rel="noopener">GitHub で設計と実験記録を読む ↗</a>
-  </dialog>
+    <a class="goal" href="https://github.com/yo4e/PetiteTomatoes/blob/main/BUDGET.md"><small>研究目標 ↗</small>視覚 <span>500 KB</span> ＋ 聴覚 <span>500 KB</span></a>
+  </div>
+  <div class="index"><span>実験一覧</span><span>ブラウザで体験 ／ WebGL 2</span></div>
+  <div class="grid">
+    <article>
+      <a class="scene" href="bowl/">
+        <span class="frame"><img src="previews/bowl.webp" width="820" height="564" alt="木のテーブルに白い器と赤い実が四つ"><span class="num">実験 03</span></span>
+        <div class="name"><h2>プチトマト</h2><span class="go"><svg aria-hidden="true"><use href="#arrow"/></svg></span></div>
+        <p>へたに寄って、器まで引いて。影の細かさを切り替えると、何バイト変わるだろう。</p>
+      </a>
+      <div class="extra"><a href="bowl/#left">へたに寄る</a><a href="bowl/#light">250 KB で見る</a></div>
+    </article>
+    <article>
+      <a class="scene" href="lake/?forest=birch#grove">
+        <span class="frame"><img src="previews/grove.webp" width="820" height="483" alt="木漏れ日の小道の脇に青い湖が見える"><span class="num">実験 02</span></span>
+        <div class="name"><h2>湖畔の白樺林</h2><span class="go"><svg aria-hidden="true"><use href="#arrow"/></svg></span></div>
+        <p>476 本の白樺の間を歩く。音をオンにして、水音と葉擦れを聴きながら湖を一周。</p>
+      </a>
+      <div class="extra"><a href="lake/">湖のほとりから</a><a href="lake/#birch">一本を観察する</a></div>
+    </article>
+    <article>
+      <a class="scene" href="rock/">
+        <span class="frame"><img src="previews/rock.webp" width="820" height="554" alt="黒っぽい岩肌を斜めに横切る白い筋"><span class="num">実験 01</span></span>
+        <div class="name"><h2>石英脈のある岩</h2><span class="go"><svg aria-hidden="true"><use href="#arrow"/></svg></span></div>
+        <p>八つの球から生まれた岩を回す。白い筋が裏へ続くところで、原形と細部を見比べる。</p>
+      </a>
+      <div class="extra"><a href="rock/">標本を回す</a><a href="lake/#rock">湖畔で見る</a></div>
+    </article>
+  </div>
+</main>
+<footer>
+  <div><a href="https://github.com/yo4e/PetiteTomatoes/blob/main/BUDGET.md">容量の測り方</a><a href="https://github.com/yo4e/PetiteTomatoes/blob/main/RESEARCH.md">先行研究</a><a href="https://github.com/yo4e/PetiteTomatoes#readme">実験記録 ↗</a></div>
+  <p>発案　山田佳江　／　実装　月野テンプレクス</p>
+</footer>
 </body>
 </html>

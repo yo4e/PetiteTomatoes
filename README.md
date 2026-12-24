@@ -2,7 +2,9 @@
 
 **Tiny seeds. Infinite worlds.**　小さな種から、無限の世界へ。
 
-**[プチトマトを回してみる ↗](https://yo4e.github.io/PetiteTomatoes/bowl/)**　·　[実験03の記録](EXPERIMENT_03.md)　·　**[湖畔を歩いてみる ↗](https://yo4e.github.io/PetiteTomatoes/lake/)**　·　[実験02の記録](EXPERIMENT_02.md)　·　**[岩を回してみる ↗](https://yo4e.github.io/PetiteTomatoes/)**　·　[実験01の記録](EXPERIMENT_01.md)　·　[コンセプトと実験計画](CONCEPT.md)　·　[先行研究と実装例](RESEARCH.md)　·　[文献集（BibTeX）](references.bib)　·　[MIT License](LICENSE)
+**[ブラウザで実験一覧を開く ↗](https://yo4e.github.io/PetiteTomatoes/)**　·　[容量の測り方と結果](BUDGET.md)　·　[コンセプト](CONCEPT.md)　·　[先行研究](RESEARCH.md)　·　[文献集（BibTeX）](references.bib)　·　[MIT License](LICENSE)
+
+**目標は、一人がその瞬間に見聞きする世界を、視覚 500 KB、聴覚 500 KB、合わせて 1 MB 以内で作ること。**
 
 白い皿の上に、プチトマトが四つある。俺の好きなやつは左の一個だ。ヘタの寝癖がいちばん威勢がいい。
 
@@ -12,7 +14,7 @@
 
 ## これを、森ひとつぶんやりたい
 
-Petite Tomatoes は、ごく少ないデータから、必要な場所に必要な細かさで同じ風景を何度でも作れるかを探る、3Dグラフィックスの実験です。
+Petite Tomatoes は、ごく少ないデータから、必要な場所に必要な細かさで同じ風景を何度でも作れるかを探る、3Dグラフィックスと音響の実験です。
 
 湖の向こうに岩が見える。大きな球をいくつか滑らかにつないで、その岩の形を作る。白い筋は表面の模様で描く。歩いて近づくと、白い筋の端に小さな欠けが見えてくる。そこだけ、岩の向こうの空がほんの少し広い。
 
@@ -20,27 +22,40 @@ Petite Tomatoes は、ごく少ないデータから、必要な場所に必要�
 
 > Can a handful of metaballs and a seed bring back the same landscape, down to a chip in a rock, after every generated detail has been discarded?
 
+森を抜けて湖を向く。もう見えない木の葉が、すぐ後ろで鳴っている。枝の形を捨てたあとも、音はそこに残しておきたい。
+
+## 三つの実験と、いまの到達点
+
+| ブラウザで試す | わかったこと | 記録 |
+| --- | --- | --- |
+| [03　プチトマト](https://yo4e.github.io/PetiteTomatoes/bowl/) | 視覚は近景で **478,400 B**。影を小さくすると **245,440 B**。音なし | [実とへたを描き分ける](EXPERIMENT_03.md) |
+| [02　白樺林](https://yo4e.github.io/PetiteTomatoes/lake/?forest=birch#grove) | 基準木一本の近景だけで形状 11,512,984 B。音源20本は配信時点で 2,335,249 B | [湖を一周して戻る](EXPERIMENT_02.md) |
+| [01　岩](https://yo4e.github.io/PetiteTomatoes/rock/) | 近景の形状だけで 1,990,704 B。遠ざかると解放し、同じ形を作り直せる | [岩の輪郭を比べる](EXPERIMENT_01.md) |
+
+1 KB は 1,000 B。二つの上限はそれぞれ独立。実験 03 で視覚の枠に収まりました。音のある湖畔での同時達成はこれからです。[容量の測り方](BUDGET.md)では、配信ファイルの大きさ、場面のために保持するデータ量、端末のメモリ使用量を区別しています。
+
 ## 何を試すか
 
 - **形を作る。** いくつもの球の影響を重ねて一つの面を作る「メタボール」を使う。輪郭に効くところへ、さらに小さな球を足す。
 - **描き分ける。** 岩肌の色や細かな凹凸は模様と陰影で表す。近づいて隙間の向こうが見えるところは、実際に形を作る。
+- **耳で場所をたどる。** 複数の木の葉擦れを遠くでまとめ、近づくと枝の方向ごとに聞き分けられるか試す。
 - **同じ場所に戻る。** 世界のシード（乱数の種）、生成規則の版、物の位置と識別子から細部を決める。誰かが岩に付けた印は、変更として別に残す。
 
 出発点は、[Stillwater の湖畔](https://yo4e.github.io/stillwater/)を作りながら考えた「データを小さく保ったまま、どこまで本物らしくできるか」という問いと、共同作業空間 [4der](https://github.com/4der-project) の構想です。
 
 ## 実験 03　サラダボウルのプチトマト
 
-[**四つのプチトマトを回す**](https://yo4e.github.io/PetiteTomatoes/bowl/)　·　[左の一個に寄る](https://yo4e.github.io/PetiteTomatoes/bowl/#left)　·　WebGL 2　·　配信ファイル合計 **52,271 バイト**（圧縮前）
+[**四つのプチトマトを回す**](https://yo4e.github.io/PetiteTomatoes/bowl/)　·　[左の一個に寄る](https://yo4e.github.io/PetiteTomatoes/bowl/#left)　·　WebGL 2　·　配信ファイル合計 **47,228 バイト**（圧縮前）
 
 [![木のテーブルに白いサラダボウル。中に四つのプチトマト](media/bowl.webp)](https://yo4e.github.io/PetiteTomatoes/bowl/)
 
-冒頭の四つを、実際に作ってみました。左の一個をタップして、へたの跳ね方を覚えたら「反対から」を押してみてください。精密な形を作り直し、反対側から同じ四つを眺められます。
+「へたに寄る」で先の反り方を覚えたら、「遠くから」まで離れ、もう一度寄ってみてください。作り直したへたが初回と一致したかを表示します。「反対から」で、覚えた一個を探せます。
 
-実と茎とへたは、三つの頂点に半径を持たせて作りました。[実験記録](EXPERIMENT_03.md)では、共通にできた計算と、部位ごとに変えたところを説明しています。
+丸い実は画素ごとに曲面を計算し、薄いへたは距離に合わせて三角形の数を変えます。白い器は一片を96回描きます。[250 KB の設定](https://yo4e.github.io/PetiteTomatoes/bowl/#light)に切り替えたとき、どこに違いが出るか。[実験記録](EXPERIMENT_03.md)に初版からの変化と内訳をまとめました。
 
 ## 実験 02　湖を一周して、同じ岩に会いに行く
 
-[**ブラウザで湖畔を歩く**](https://yo4e.github.io/PetiteTomatoes/lake/)　·　WebGL 2　·　音源を除く配信ファイル合計 **884,760 バイト**（圧縮前）
+[**ブラウザで湖畔を歩く**](https://yo4e.github.io/PetiteTomatoes/lake/)　·　WebGL 2　·　音源を除く配信ファイル合計 **885,380 バイト**（圧縮前）
 
 [![白樺の間を縫う小道。枝の向こうに湖が見える](media/grove.webp)](https://yo4e.github.io/PetiteTomatoes/lake/?forest=birch#grove)
 
@@ -58,7 +73,7 @@ W A S D で歩き、ドラッグで周りを見渡せます。ベンチに座る
 
 ## 実験 01　石英脈のある岩
 
-[**ブラウザで標本を見る**](https://yo4e.github.io/PetiteTomatoes/)　·　WebGL 2　·　配信ファイル合計 **43,097 バイト**（圧縮前）
+[**ブラウザで標本を見る**](https://yo4e.github.io/PetiteTomatoes/rock/)　·　WebGL 2　·　配信ファイル合計 **43,704 バイト**（圧縮前）
 
 最初の標本は、白い筋の走る岩を一つ。8 個のメタボールから作った丸い原形に、色と陰影を足したらどこまで岩に見えるか。さらに縁を削ると何が変わるか。外部のモデルや画像は使っていません。
 
