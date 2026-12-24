@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#183331">
+  <meta name="description" content="白い筋のある岩に、湖を一周してもう一度会いに行く。ブラウザで歩く、山の湖畔。">
+  <title>湖を一周する · Petite Tomatoes 02</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23e44a2e'/%3E%3Cpath fill='%23293123' d='M5 6l8 1L17 0l1 6 10 1-8 3 3 5-7-3-7 3 3-5z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="lake.css">
+  <script defer src="../generator.js?v=2"></script>
+  <script defer src="world.js"></script>
+  <script defer src="forest.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="renderer.js"></script>
+  <script defer src="ambience.js"></script>
+  <script defer src="walk.js"></script>
+</head>
+<body class="loading">
+  <canvas id="lake" tabindex="0" aria-label="湖畔の散歩。ドラッグで見回す。W A S D で歩く。E で座る。H で操作を非表示にする。"></canvas>
+  <header class="hud">
+    <div class="brand" lang="en">
+      <svg viewBox="0 0 42 42" aria-hidden="true">
+        <path fill="#ed4e32" d="M21 9C32 5 40 12 39 23C38 34 30 39 20 39C9 39 2 32 2 22C2 11 11 6 21 9Z"/>
+        <path fill="#283927" d="M19 7C18 4 19 1 22 0L24 2Q21 4 22 7Q28 3 34 7L25 10Q29 13 28 17L20 12Q16 16 11 16L16 10L6 8Q12 4 19 7Z"/>
+      </svg>
+      Petite Tomatoes <span>02</span>
+    </div>
+    <div class="tools glass">
+      <button id="audio" aria-label="音を入れる" title="音を入れる（初回 約2.34 MB）" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+      </button>
+      <button id="expand" aria-label="全画面" title="全画面"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      <button id="help" aria-label="操作と実験記録" title="操作と実験記録"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16.5v-5h-1.2m1.1-4h.2v.25h-.2Z"/></svg></button>
+    </div>
+  </header>
+  <div id="loader" role="status">湖畔を生成中</div>
+  <div id="stick" hidden><i></i></div>
+  <div id="note" class="glass hud" role="status"></div>
+  <div id="dock" class="glass hud">
+    <button id="lap" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path class="off" d="M6.5 4.7 19 12 6.5 19.3Z"/><path class="on" d="M6 6h12v12H6Z"/></svg>
+      <span>一周する</span>
+    </button>
+    <button id="sit" title="ベンチに座る（E）">
+      <svg viewBox="0 0 24 24"><path d="M4 5h16v5H4zm-2 8h20v3H2zm4-3v3m12-3v3M5 16v4m14-4v4"/></svg>
+      <span>座る</span>
+    </button>
+  </div>
+  <dialog id="info" aria-labelledby="title">
+    <div class="heading"><h1 id="title">湖畔を歩く</h1><button id="close" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p>「一周する」で約131 mの小道を自動で歩きます。途中で見回したり、足を止めたりできます。</p>
+    <div class="tips">
+      <div><b>歩く</b><span>W A S D または画面左側をドラッグ</span></div>
+      <div><b>見回す</b><span>マウスでドラッグ、タッチは右側</span></div>
+      <div><b>座る・立つ</b><span>ベンチの近くで E</span></div>
+      <div><b>表示を隠す</b><span>H または風景をダブルタップ</span></div>
+    </div>
+    <div id="views">
+      <button data-view="0">1 出発点</button><button data-view="1">2 林</button>
+      <button data-view="2">3 対岸</button><button data-view="3">4 岩</button>
+    </div>
+    <section>
+      <h2>実験 02　白い筋のある岩</h2>
+      <p>岩から8 mを超えると細部を手放し、6 m以内に戻ると、同じ種から作り直します。対岸と岩を行き来して、初回の形と比べてみてください。</p>
+      <dl>
+        <dt>岩まで</dt><dd id="distance"></dd>
+        <dt>細部</dt><dd id="state"></dd>
+        <dt>照合用の値</dt><dd id="hash"></dd>
+        <dt>初回との比較</dt><dd id="match"></dd>
+      </dl>
+    </section>
+    <p class="small">音をオンにすると Stillwater の環境音を約2.34 MB読み込みます。</p>
+    <footer><a href="../">実験 01</a><a href="https://github.com/yo4e/PetiteTomatoes/blob/main/EXPERIMENT_02.md" target="_blank" rel="noopener">制作記録 ↗</a><button id="hide">風景だけにする</button></footer>
+  </dialog>
+  <noscript>湖畔を歩くには JavaScript と WebGL 2 が必要です。</noscript>
+</body>
+</html>

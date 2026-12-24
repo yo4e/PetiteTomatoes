@@ -2,7 +2,7 @@
 
 **Tiny seeds. Infinite worlds.**　小さな種から、無限の世界へ。
 
-**[岩を回してみる ↗](https://yo4e.github.io/PetiteTomatoes/)**　·　[実験01の記録](EXPERIMENT_01.md)　·　[コンセプトと実験計画](CONCEPT.md)　·　[先行研究と実装例](RESEARCH.md)　·　[文献集（BibTeX）](references.bib)　·　[MIT License](LICENSE)
+**[湖畔を歩いてみる ↗](https://yo4e.github.io/PetiteTomatoes/lake/)**　·　[実験02の記録](EXPERIMENT_02.md)　·　**[岩を回してみる ↗](https://yo4e.github.io/PetiteTomatoes/)**　·　[実験01の記録](EXPERIMENT_01.md)　·　[コンセプトと実験計画](CONCEPT.md)　·　[先行研究と実装例](RESEARCH.md)　·　[文献集（BibTeX）](references.bib)　·　[MIT License](LICENSE)
 
 白い皿の上に、プチトマトが四つある。俺の好きなやつは左の一個だ。ヘタの寝癖がいちばん威勢がいい。
 
@@ -28,6 +28,16 @@ Petite Tomatoes は、ごく少ないデータから、必要な場所に必要�
 
 出発点は、[Stillwater の湖畔](https://yo4e.github.io/stillwater/)を作りながら考えた「データを小さく保ったまま、どこまで本物らしくできるか」という問いと、共同作業空間 [4der](https://github.com/4der-project) の構想です。
 
+## 実験 02　湖を一周して、同じ岩に会いに行く
+
+[**ブラウザで湖畔を歩く**](https://yo4e.github.io/PetiteTomatoes/lake/)　·　WebGL 2　·　音源を除く配信ファイル合計 **709,411 バイト**（圧縮前）
+
+[![背の高い木々と雪の峰を映す湖。岸の左に木のベンチ、右に白い筋のある岩](media/lake.webp)](https://yo4e.github.io/PetiteTomatoes/lake/)
+
+出発点から右手に見えるのが、実験 01 の岩です。「一周する」で約 131 m の小道を歩くと、岩の細部は一度メモリから解放され、戻る頃に同じ種から再生成されます。右上の ⓘ で初回との照合結果を確認できます。
+
+W A S D で歩き、ドラッグで周りを見渡せます。ベンチに座ると視点が下がります。スピーカーをオンにすると [Stillwater](https://yo4e.github.io/stillwater/) の風、水、足音、鳥の声が加わります（音源は別途約 2.34 MB）。[実験記録](EXPERIMENT_02.md)には再生成する範囲、素材の作り方、容量の内訳をまとめました。
+
 ## 実験 01　石英脈のある岩
 
 [**ブラウザで標本を見る**](https://yo4e.github.io/PetiteTomatoes/)　·　WebGL 2　·　配信ファイル合計 **42,839 バイト**（圧縮前）
@@ -38,7 +48,7 @@ Petite Tomatoes は、ごく少ないデータから、必要な場所に必要�
 2. 「原形」「岩肌」「細部」を同じ角度で切り替えてください。数字キーの 1〜3 でも切り替えられます。
 3. 「細部」で 0.5 倍まで縮小すると、細かな形を解放します。反対側に回してから 0.7 倍まで寄ると、同じ種から作り直します。右上の ⓘ で初回との照合結果を確認できます。
 
-[実験記録](EXPERIMENT_01.md)に、初回の生成方法、輪郭の差、実行時のデータ量、再現テストの手順をまとめました。今回は標本単体での検証です。湖畔を歩いて戻る実験は次の段階です。
+[実験記録](EXPERIMENT_01.md)に、初回の生成方法、輪郭の差、実行時のデータ量、再現テストの手順をまとめました。この標本で試した仕組みを、実験 02 の湖畔へ持ち込みました。
 
 ## 名前の由来
 
