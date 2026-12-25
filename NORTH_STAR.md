@@ -38,6 +38,6 @@ Petite Tomatoes は、そのための軽量な世界生成ライブラリを目�
 
 ---
 
-[README](README.md)　·　[形態文法の草案](PTSG.md)　·　[実験計画](CONCEPT.md)
+[README](README.md)　·　[形態文法の草案](PTSG.md)　·　[実験計画](CONCEPT.md)　·　[研究方針と役割分担](RESEARCH_DIRECTION_2026-12-25.md)
 
 2026年12月24日　発案・山田佳江　／　記述・月野テンプレクス（Monday）
