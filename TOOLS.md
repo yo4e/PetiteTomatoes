@@ -11,6 +11,7 @@
 | 白樺を一本作る | [birch.js](docs/lake/birch.js) と [呼び出し例](tests/birch-census.cjs) | 幹や枝と葉の配列、葉の数、照合値 |
 | 距離に応じて作り直す | [walk.js](docs/lake/walk.js) と [neighbor.js](docs/lake/neighbor.js) | 湖畔での切り替え・再生成の実装例 |
 | 器や実の描き方を調べる | [bowl/index.html](docs/bowl/index.html) | 画面・生成・描画を含む単独 HTML |
+| 六つの球と果皮の関係を見る | [球の比較画面](https://yo4e.github.io/PetiteTomatoes/bowl-lab/balls.html) と [実験 03A](EXPERIMENT_03A.md) | 球の個別表示、メッシュと直接描画の比較、容量の再計算 |
 | 湖畔の音を調べる | [ambience.js](docs/lake/ambience.js) | 外部音源を Web Audio で鳴らす実装例 |
 | 容量や再現性を確かめる | [テスト一覧](tests) と [計測規則](BUDGET.md) | 配列、輪郭、保持量の比較 |
 

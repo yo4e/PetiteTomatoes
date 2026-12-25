@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d131d">
+<title>トマトをつくる6個の球 | Petite Tomatoes</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#eff3f6;--muted:#a5b6c9;--rule:#2a3748;--fg:#ff9587;--mint:#8ae1c8;background:#0b111a;color:var(--ink);font:15px/1.65 system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+body{margin:0 auto;max-width:1540px;padding:0 clamp(16px,3.6vw,60px)}
+header,nav,section,.row,.under,.settings,.hint,.names{display:flex;align-items:center;gap:10px}
+header,.row,.under,.settings,.hint{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding:18px 0}
+header b{display:flex;align-items:center;gap:10px;font:600 24px georgia,serif;letter-spacing:-.7px}
+small,samp,output,.num{font:12px/1.5 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+small,samp,p,.hint{color:var(--muted)}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2.3vw,34px);letter-spacing:.035em;font-weight:650}
+h2{font-size:17px;display:flex;align-items:center;gap:11px;font-weight:600}
+p{font-size:13px}button{color:var(--ink);font:inherit;font-size:13px;cursor:pointer;min-height:36px;border:1px solid var(--rule);border-radius:7px;padding:5px 13px;background:#121e2b;transition:background .12s}
+button:hover{background:#203247}button:focus-visible,canvas:focus-visible,input:focus-visible{outline:2px solid #fbb7ae;outline-offset:2px}
+nav{gap:4px;border-radius:9px;background:#121e2b;padding:4px}nav button{background:transparent;border:none;color:#b2c1d1;font-size:14px;padding:6px 14px}
+nav button[aria-pressed=true]{background:#f0f3f7;color:#122331;font-weight:650}
+.row{margin:23px 0 16px;flex-wrap:wrap}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+article{min-width:0;position:relative;overflow:hidden;background:#101924;border:1px solid var(--rule);border-radius:14px}
+article h2{padding:14px 17px 9px}h2 small{color:var(--mint);letter-spacing:.09em}
+canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+.under{min-height:59px;padding:12px 16px;gap:8px;font-size:13px;color:#c1cfdd;flex-wrap:wrap}
+#spacing{width:100%;min-width:65px;flex:1;accent-color:var(--fg)}
+output{color:#ffc7b6;font-size:14px;min-width:37px;text-align:right}
+label{display:flex;align-items:center;gap:7px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--mint);margin:0;width:17px;height:17px}
+.hint{font-size:12px;flex-wrap:wrap;margin:12px 0 17px}
+.hint button{min-height:32px;background:none;color:#ccd9ea}
+.settings{border-top:1px solid var(--rule);padding-top:16px;flex-wrap:wrap}
+.settings span{font-size:13px;color:var(--muted);font-weight:400}
+.names{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:13px 0}
+.ball{text-align:left;display:flex;flex-direction:column;padding:12px 15px;gap:7px;background:#131f2d}
+.ball .num{color:#0d1723;border-radius:100%;background:var(--c);width:24px;height:24px;display:grid;place-items:center;font-weight:700}
+.ball .bhead{display:flex;gap:9px;align-items:center;font-size:15px;width:100%;font-weight:600}
+.ball .bhead:after{margin-left:auto;content:"✓";font-size:15px;color:var(--c)}
+.ball[aria-pressed=false] .bhead:after{content:"＋";color:#a6b8d0}
+.ball[aria-pressed=false]{opacity:.5;background:#0e141f}
+.ball:hover,.ball:focus-visible{border-color:var(--c)}
+.ball samp{display:flex;justify-content:space-between;gap:4px;font-size:12px;width:100%}
+.ball samp b{font:inherit;color:#e3ecf8}
+footer{padding:3px 0 29px;max-width:95ch}
+@media(max-width:1020px){
+ .panels{gap:8px}.names{grid-template-columns:repeat(3,1fr)}.under{font-size:12px;padding:9px}article h2{padding:11px;font-size:15px}nav button{padding-inline:10px}.ball{padding:9px 11px}
+}
+@media(max-width:740px){
+ header{padding-block:11px}header b{font-size:20px}header small{font-size:10px}
+ .panels{grid-template-columns:repeat(2,minmax(0,1fr))}.panels article:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center}.panels article:last-child canvas{grid-column:2;grid-row:1/3}
+ .panels article:last-child .under{align-self:start;flex-direction:column;align-items:start}
+ .panels article:last-child h2{align-self:end}
+ .row{margin:15px 0;gap:9px}nav{width:100%;justify-content:space-between}nav button{flex:auto;font-size:13px;padding-inline:4px}
+ .under{min-height:54px}.ball .bhead{font-size:13px;gap:5px}
+ .hint{margin-block:10px;font-size:11px}.settings button{font-size:12px;padding-inline:8px}
+ .names{gap:6px}.ball .num{width:19px;height:19px;font-size:11px}.ball samp{font-size:11px;letter-spacing:-.04em}.ball{padding:8px}
+}
+@media(max-width:435px){.names{grid-template-columns:repeat(2,1fr)}.under{font-size:11px}.panels article h2{font-size:13px;gap:6px}body{padding-inline:10px}.under input[type=checkbox]{width:14px;height:14px}header small{font-size:9px}}
+</style></head><body>
+<header><b><svg width="27" height="27" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ff7163" d="M16 6C6 3 1 11 2 19c1 7 7 11 14 11s14-5 14-13S24 4 16 6Z"/><path fill="#9ce0b5" d="M15 6 13 1l3-1 1 6 8-3-6 5 6 4-8-2-4 6 1-7-8 2 6-4-4-4Z"/></svg>Petite Tomatoes</b><small>03 &nbsp; / &nbsp; METABALLS</small></header>
+<main>
+<div class="row"><h1>トマトをつくる6個の球</h1>
+<nav aria-label="器の中の実を選ぶ"><button aria-pressed="true">左の実</button><button>奥の実</button><button>右の実</button><button>手前の実</button></nav></div>
+<div class="panels">
+<article><h2><small>01</small>球を離して見る</h2><canvas id="apart" width="500" height="500" tabindex="0" aria-label="分解図。ドラッグか矢印キーで回転"></canvas>
+<div class="under"><label for="spacing">中心間の距離</label><input type="range" min="1" max="12" step=".1" value="10" id="spacing"><output for="spacing" id="multiple">10×</output></div></article>
+<article><h2><small>02</small>実際の配置</h2><canvas id="inside" width="500" height="500" tabindex="0" aria-label="本来の位置にある6球。ドラッグか矢印キーで回転"></canvas>
+<div class="under"><label><input type="checkbox" id="line" checked>白い点線で皮の位置を表示</label></div></article>
+<article><h2><small>03</small>合成した表面</h2><canvas id="result" width="500" height="500" tabindex="0" aria-label="有効な球から計算した果皮。ドラッグか矢印キーで回転"></canvas>
+<div class="under"><label><input type="checkbox" id="stem" checked>ヘタを表示</label><small id="state" aria-live="polite"></small></div></article></div>
+<div class="hint"><span>図をドラッグすると3つ一緒に回転します。色の付いた点は球の中心です。</span><button id="reset">角度を戻す ↺</button></div>
+<div class="settings"><h2>球を切り替える <span id="count"></span></h2><section><button id="one">中心だけ</button><button id="all">6個すべて</button></section></div>
+<div id="controls" class="names"></div>
+<footer><p>色付きの球は、それぞれの影響が届く範囲です。中心の球だけでできる実の半径を1とすると、中心の球の影響は半径1.61まで届きます。補助の球は1個だけでは皮ができる強さに届きません。</p>
+<p>01は中心の間隔だけを広げて画面に収めています。02と03は同じ縮尺です。直接描画版の球データとヘタを使い、比較しやすいよう正面から平行投影し、光と色を簡略化しました。</p></footer>
+</main>
+<script>
+
+/*
+MIT License
+
+Copyright (c) 2026 Yoshie Yamada
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+'use strict';
+// Coordinates in units of a typical fruit radius.
+const shadowSide=384,noiseSide=16,sectors=96,smallShadow=176;
+globalThis.BowlModel=function BowlModel(seed=20261224,level=-1,heights=[]){
+  const fixed=level<0;
+  const {sin:S,cos:C,PI,abs,exp,sqrt,hypot,max,min}=Math,tau=PI*2,up=[0,1,0];
+  const add=(p,q,k=1)=>[p[0]+k*q[0],p[1]+k*q[1],p[2]+k*q[2]];
+  const sub=(p,q)=>add(p,q,-1),mul=(p,k)=>[p[0]*k,p[1]*k,p[2]*k];
+  const unit=p=>mul(p,1/(hypot(...p)||1));
+  const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+  const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
+  const radial=(u,v,a)=>add(mul(u,C(a)),v,S(a));
+  const side=n=>unit(cross(n,abs(n[2])<.87?[0,0,1]:up));
+  function stream(index){
+    let s=(seed^Math.imul(index+1,0x9e3779b9))>>>0;
+    return (a=0,b=1)=>{
+      let v=s=(s+0x6D2B79F5)>>>0;
+      v=Math.imul(v^v>>>15,v|1);
+      v^=v+Math.imul(v^v>>>7,v|61);
+      return a+(b-a)*((v^v>>>14)>>>0)/4294967296;
+    };
+  }
+  const raw=[],idx=[],fruit=new Float32Array(16),anchors=new Float32Array(12);
+  function vertex(p,n,u,v){
+    const k=kind===0?128:8192;
+    raw.push(Math.round(p[0]*k),Math.round(p[1]*k),Math.round(p[2]*k),
+       Math.round(n[0]*32767),Math.round(n[1]*32767),Math.round(n[2]*32767),
+       kind,id,Math.round(u*8192),Math.round(v*8192));
+  }
+  const quad=(a,b,c,d)=>idx.push(a,b,c,c,b,d);
+  let kind=0,id=0,arc=0;
+  // Estimate smooth normals from adjacent rows, including the periodic seam.
+  function grid(nx,ny,fn,wrap=false,poles=0){
+    const w=nx+1,base=raw.length/10;
+    let prev,row,next;
+    const sample=j=>Array.from({length:w},(_,i)=>fn(i/nx,j/ny));
+    for(let j=0;j<=ny;j++){
+      prev=row;row=next||sample(0);next=j===ny?null:sample(j+1);
+      for(let i=0;i<=nx;i++){
+        const [p,hint,u,v]=row[i];
+        const a=row[i?i-1:wrap?nx-1:0][0],b=row[i<nx?i+1:wrap?1:nx][0];
+        const du=sub(b,a),dv=sub((next||row)[i][0],(prev||row)[i][0]);
+        let n=cross(du,dv);
+        if(dot(n,n)<1e-23)n=hint;
+        vertex(p,unit(dot(n,hint)<0?mul(n,-1):n),u,v);
+        if(i&&j){
+          const d=base+j*w+i;
+          if(!(j===1&&(poles&1)))idx.push(d-w-1,d-w,d-1);
+          if(!(j===ny&&(poles&2)))idx.push(d-1,d-w,d);
+        }
+      }
+    }
+  }
+  const inside=r=>.31+.045*r*r+.0129*r**4;
+  if(fixed){
+  // Wood table and a thrown bowl. The lip is a semicircular continuation
+  // of the inside profile, with a narrow foot ring contacting the table.
+  kind=1;
+  const slope=r=>.09*r+.0516*r**3;
+  const lip=3.11,wall=.068,profile=[];
+  function ring(r,y,dr,dy){profile.push([r,y,dr,dy]);}
+  const steps=12;
+  for(let j=0;j<=steps;j++){
+    const r=lip*j/steps;
+    ring(r,inside(r),-slope(r),1);
+  }
+  const phi=Math.atan(slope(lip));
+  const rc=lip+wall*S(phi),yc=inside(lip)-wall*C(phi);
+  for(let j=1;j<=6;j++){
+    const a=phi-PI*j/6;
+    ring(rc-wall*S(a),yc+wall*C(a),-S(a),C(a));
+  }
+  for(let j=steps-1;j>0;j--){
+    const r=lip*j/steps,a=Math.atan(slope(r));
+    if(r<1.24)break;
+    ring(r+2*wall*S(a),inside(r)-2*wall*C(a),slope(r),-1);
+  }
+  for(const args of [[1.24,.249,.40,-1],[1.17,.197,.97,-.22],[1.15,.017,1,-.17],[1.10,0,0,-1],
+    [1.034,0,0,-1],[1.005,.07,-1,0],[.92,.13,-.08,-1],[0,.137,0,-1]])ring(...args);
+  // Store only one radial sector. Its two edges share an analytic profile.
+  for(let j=0;j<profile.length;j++){
+    const [r,y,nx,ny]=profile[j];
+    for(id=0;id<=1;id++)vertex([r,y,0],unit([nx,ny,0]),j/16,j/(profile.length-1));
+    const d=2*j;
+    if(j>1)idx.push(d-2,d-1,d);
+    if(j>0&&j<profile.length-1)idx.push(d,d-1,d+1);
+  }
+  arc=idx.length; kind=0;id=0;
+  const q=raw.length/10;
+  for(const z of [-120,120])for(const x of [-120,120])vertex([x,0,z],up,0,0);
+  quad(q,q+1,q+2,q+3);
+  }
+  // A photograph constrains positions in the image. Depths and the hidden
+  // surfaces are a reconstruction. Local X,Y,Z below are right, up and front.
+  const lobes=new Float32Array(fixed?80:0);
+  const R=[.99789,0,-.06495],H=[-.0601,.37907,-.92341],D=[.0247,.92537,.37828];
+  const offset=(x,y,z)=>add(add(mul(R,x),H,y),D,z);
+  const layout=[
+    [-1.425,-.298,.906,[-.312,.932,.184],.25,[-.115,.24,.17]],
+    [-.369,-1.755,.85,[.186,.072,.981],1.61,[.057,-.105,.15]],
+    [1.12,.107,.997,[.15,.989,.004],.74,[.181,.278,.13]],
+    [-.462,1.453,1.053,[-.177,.948,.264],-.61,[-.032,-.085,.155]]
+  ];
+  // A few guiding bends per blade, in hundredths of a fruit radius.
+  // Out-of-plane curves are inferred. They are fixed to the fruit in 3D.
+  const blades=[
+    [
+      [-15,-4,17,-54,40,19,-84,62,11,-94,67,6],
+      [-24,11,16,-23,44,9,-17,75,4,-18,87,2],
+      [12,25,8,28,43,12,53,42,6,93,23,-8],
+      [-14,4,25,-21,30,32,-32,61,30],
+      [-6,19,4,-36,36,9,-77,40,14,-94,46,11]
+    ],[
+      [-17,-11,17,-30,-1,16,-46,17,6],
+      [13,8,8,43,6,3,88,14,2],
+      [18,2,10,45,-2,7,79,2,4,110,-7,-8],
+      [12,-18,27,31,-12,26,49,10,15],
+      [-14,1,19,-17,-14,23,6,-18,20]
+    ],[
+      [17,20,7,7,42,3,-28,44,6,-58,39,-6],
+      [18,-4,12,54,4,10,68,15,12],
+      [31,-2,15,59,5,18,69,17,17,64,33,14,48,41,10,23,42,7],
+      [-7,11,15,29,5,24,52,7,25,68,15,21],
+      [-5,9,23,10,18,30,19,35,23]
+    ],[
+      [-15,-13,10,-18,22,9,-24,39,10,-35,56,4],
+      [10,13,12,19,39,10,35,60,3,42,62,3],
+      [22,1,7,49,-7,9,85,-15,2],
+      [-2,-20,16,18,-31,6,47,-31,5,59,-35,4],
+      [4,8,22,0,-28,31,10,-41,27],
+      [12,8,21,-11,6,28,-35,11,25]
+    ]
+  ];
+  for(const [i,[x,z,r,pole,phase,stem]] of layout.entries()){
+    id=i; kind=2;
+    const n=unit(pole),U=side(n),V=cross(U,n),center=[x,0,z],rand=stream(81+i);
+    const balls=[[0,0,0,1/(1.61*1.61),1]];
+    // Four unequal shoulders and a lower lobe. No subtractive cut.
+    for(let k=0;k<4;k++){
+      const off=radial(U,V,phase+k*PI/2+rand(-.21,.21));
+      const c=add(mul(n,rand(.25,.355)),off,rand(.35,.47));
+      balls.push([...c,1/rand(.84,.982)**2,.16]);
+    }
+    balls.push([...add(mul(n,-.35),U,rand(-.15,.15)),1/.94**2,.20]);
+    function field(d,t,normal){
+      let sum=0,gx=0,gy=0,gz=0;
+      for(const [a,b,c,s,w] of balls){
+        const x=d[0]*t-a,y=d[1]*t-b,z=d[2]*t-c;
+        const q=1-s*(x*x+y*y+z*z);
+        if(q<=0)continue;
+        sum+=w*q*q*q;
+        if(normal){
+          const f=s*w*q*q;
+          gx+=x*f;gy+=y*f;gz+=z*f;
+        }
+      }
+      return normal?unit([gx,gy,gz]):sum;
+    }
+    function radius(d){
+      let lo=.94,hi=1.2;
+      for(let k=0;k<15;k++){
+        const t=.5*(lo+hi);
+        if(field(d,t,false)>(1-1/1.61**2)**3)lo=t;else hi=t;
+      }
+      return .5*(lo+hi);
+    }
+    const surface=d=>add(center,d,r*radius(d));
+    if(fixed){
+      let lift=0;
+      for(let j=0;j<=26;j++)for(let k=0;k<48;k++){
+        const p=surface(radial3(k/48,j/26));
+        lift=max(lift,inside(hypot(p[0],p[2]))-p[1]);
+      }
+      heights[i]=lift-.003;
+    }
+    function radial3(u,v){
+      const a=tau*u,b=PI*v;
+      return [C(a)*S(b),C(b),S(a)*S(b)];
+    }
+    center[1]=heights[i];
+    const root=surface(n);
+    fruit.set([...center,r],4*i);
+    anchors.set(root,3*i);
+    if(fixed){
+      lobes.set(balls.slice(1).flatMap(b=>b.slice(0,4)),20*i);
+      kind=4;
+      const axis=unit(offset(...stem)),u=side(axis),v=cross(axis,u);
+      const neck=t=>add(add(root,n,r*(-.047+.098*(1-(1-t)**4))),offset(...stem),r*t);
+      const profile=[.117,.144,.087,.072,.069,.066];
+      grid(9,5,(a,t)=>{
+        const h=radial(u,v,tau*a),w=profile[Math.round(t*5)]*(1+.079*S(4*tau*a+.41*t));
+        return [add(neck(t),h,r*w),h,a,t];
+      },true);
+      grid(9,1,(a,t)=>[add(neck(1),radial(u,v,tau*a),r*.066*t*(1+.079*S(4*tau*a+.41))),axis,t,2],true,1);
+    }else{
+      kind=3;
+      blades[i].forEach((b,k)=>{
+        const g=stream(10*i+k),width=g(.056,.085),twist=g(-1.2,1.2),wave=g(-2,3.4);
+        const controls=[[0,0,0],...Array.from({length:b.length/3},(_,j)=>offset(...b.slice(3*j,3*j+3)))];
+        const dir=unit(sub(controls[1],mul(n,dot(n,controls[1]))));
+        controls[0]=add(mul(dir,7.5),n,2);
+        const path=t=>{
+          const count=controls.length-1,j=max(0,min(count-1,Math.floor(t*count))),v=t*count-j;
+          const a=controls[max(0,j-1)],b=controls[j],c=controls[j+1],d=controls[min(count,j+2)];
+          const m=add(add(add(b,sub(c,b),v*v*(3-2*v)),sub(c,a),.5*v*(1-v)**2),sub(b,d),.5*v*v*(1-v));
+          const o=add(sub(root,center),m,.01*r),N=unit(o);
+          return add(center,N,max(hypot(...o),r*(radius(N)+.025+.009*(1-t))));
+        };
+        const along=level===2?11:level===1?7:4;
+        const across=2;
+        grid(across,along,(u,t)=>{
+          const s=2*u-1,q=path(t),normal=unit(sub(q,center)),dv=unit(sub(path(t+.001),path(t-.001)));
+          const a=unit(cross(dv,unit(add(D,normal,.40)))),b=cross(a,dv),angle=twist*(.6*t+.4*t*t)+.39*S(8*t+wave);
+          const W=width*(1.02+.15*S(16*t+wave))*(1-t)**1.62+.004+.012*(1-t*t);
+          const edge=radial(a,b,angle),fold=radial(a,b,angle+PI/2);
+          const p=add(add(q,edge,s*W*r),fold,-.47*abs(s)*W*r);
+          return [p,fold,s,t];
+        });
+      });
+    }
+  }
+  if(fixed){
+    // One shared screen rectangle, instanced once per fruit.
+    kind=2;id=0;
+    grid(1,1,(a,b)=>[[0,0,0],up,a,b]);
+  }
+  const opaque=idx.length;
+  if(raw.some(v=>!(v>=-32768&&v<=32767))||raw.length/10>=65535)throw Error('mesh range');
+  const data=Int16Array.from(raw),faces=Uint16Array.from(idx);
+  let hash=2166136261;
+  for(const a of [data,faces])for(const v of new Uint8Array(a.buffer))hash=Math.imul(hash^v,16777619);
+  const signature=(hash>>>0).toString(16).padStart(8,'0').toUpperCase();
+  return {data,faces,fruit,lobes,anchors,signature,arc,opaque,heights};
+};
+
+const preset=[[1.04,.29],[-1.34,.29],[.58,.01],[.8,-.11]];
+const names=['中心','肩 A','肩 B','肩 C','肩 D','底'];
+const colors=['#ff7366','#ffc75a','#73e0ba','#73baff','#cf9cff','#f395bd'];
+const original=BowlModel(),leaves=BowlModel(20261224,2,original.heights);
+const T=(1-1/1.61**2)**3;
+function six(i){
+ const L=original.lobes;
+ return Array.from({length:6},(_,j)=>{
+  const a=20*i+4*(j-1);
+  const point=j?Array.from(L.slice(a,a+3)):[0,0,0];
+  const r=j?1/Math.sqrt(L[a+3]):1.61,w=j===0?1:j===5?.20:.16;
+  return {j,point,r,w,c:colors[j]};
+ });
+}
+function project(a,b){
+ const C=Math.cos(a),s=Math.sin(a),H=Math.cos(b),h=Math.sin(b);
+ return ([x,y,z])=>[C*x-s*z,-h*(s*x+C*z)+H*y,H*(s*x+C*z)+h*y];
+}
+const rgb=(c,a)=>'rgba('+[1,3,5].map(x=>parseInt(c.slice(x,x+2),16)).join(',')+','+a+')';
+function disk(g,x,y,r,color,width=0){
+ g.beginPath();g.arc(x,y,r,0,Math.PI*2);
+ if(width){g.lineWidth=width;g.strokeStyle=color;g.stroke()}
+ else{g.fillStyle=color;g.fill()}
+}
+function haze(g,x,y,r,a,b){
+ const t=g.createRadialGradient(x,y,0,x,y,r);t.addColorStop(0,a);t.addColorStop(1,b);disk(g,x,y,r,t);
+}
+function base(g,n){
+ const t=g.createRadialGradient(.46*n,.42*n,0,n/2,n/2,.72*n);
+ t.addColorStop(0,'#1b2838');t.addColorStop(1,'#0d141f');g.fillStyle=t;g.fillRect(0,0,n,n);
+ g.fillStyle='#7188a01d';
+ for(let i=-9;i<=9;i++)for(let j=-9;j<=9;j++)g.fillRect((.5+i*.05)*n,(.5+j*.05)*n,n*.002,n*.002)
+}
+function glass(g,x,y,r,c,alpha){
+ g.save();g.translate(x,y);g.scale(r,r);g.globalAlpha=alpha;
+ let t=g.createRadialGradient(-.37,-.46,.03,-.12,-.16,1.23);
+ for(const [v,a] of [[0,.66],[.35,.36],[.78,.07],[1,.55]])t.addColorStop(v,rgb(c,a));
+ disk(g,0,0,1,t);
+ t=g.createRadialGradient(0,0,.64,0,0,1);
+ t.addColorStop(0,rgb(c,0));t.addColorStop(.82,rgb(c,.23));t.addColorStop(1,rgb(c,.79));
+ disk(g,0,0,1,t);
+ haze(g,-.39,-.58,.31,'#ffffff66','#ffffff00');
+ g.rotate(-.57);
+ g.scale(1,.37);haze(g,0,-1.94,.30,'#ffffffc6','#ffffff00');
+ haze(g,0,2.20,.42,rgb(c,.95),rgb(c,0));g.restore()
+}
+function positions(n,list,spacing){
+ // Orthographic projection. Only the exploded panel scales center offsets.
+ const scale=n*.444/(1.68+.54*(spacing-1));
+ return list.map(o=>({...o,x:n/2+o.p[0]*scale*spacing,y:n/2-o.p[1]*scale*spacing,z:o.p[2]*spacing,R:o.r*scale,scale}))
+}
+function ballsView(g,n,list,spacing,overlap,highlight,outline){
+ base(g,n);
+ const pts=positions(n,list,spacing).filter(o=>o.on).sort((a,b)=>a.z-b.z);
+ if(!overlap){
+   g.save();g.setLineDash([n*.006,n*.009]);g.lineWidth=n*.0022;
+   for(const o of pts){
+    g.strokeStyle=rgb(o.c,.6);g.beginPath();g.moveTo(.5*n,.5*n);g.lineTo(o.x,o.y);g.stroke()
+   }
+   g.restore()
+ }
+ for(const o of pts){
+   const dim=highlight>=0&&o.j!==highlight;
+   glass(g,o.x,o.y,o.R,o.c,dim?.085:overlap?.42:.97);
+ }
+ for(const o of pts){
+   const dim=highlight>=0&&o.j!==highlight;
+   disk(g,o.x,o.y,o.R,rgb(o.c,dim?.22:.97),n*(o.j===highlight?.006:.0031));
+ }
+ if(overlap&&outline?.dots){const s=n*.444/1.68;for(const [x,y] of outline)disk(g,n/2+s*x,n/2-s*y,n*.00155,"#fffaf0")}else if(overlap&&outline&&outline.length){
+  const s=n*.444/1.68;
+  g.save();g.lineJoin='round';g.setLineDash([n*.010,n*.007]);g.beginPath();
+  outline.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](n/2+s*x,n/2-s*y));
+  g.closePath();g.lineWidth=n*.0064;g.strokeStyle='#070e19bb';g.stroke();
+  g.lineWidth=n*.0039;g.strokeStyle='#fffaf0';g.stroke();g.restore()
+ }
+ // Dots mark centers even through other supports. Repaint selected one last.
+ for(const o of pts.sort((a,b)=>(a.j===highlight)-(b.j===highlight))){
+   const dim=highlight>=0&&o.j!==highlight,r=n*(overlap?.016:.025)*(dim?.69:o.j===highlight?1.16:1);
+   g.globalAlpha=dim?.37:1;disk(g,o.x,o.y,r*1.16,'#09101d');disk(g,o.x,o.y,r,o.c);
+   if(!dim){
+     if(overlap){disk(g,o.x,o.y,r*.3,'#142030')}
+     else{g.fillStyle='#101726';g.textAlign='center';g.textBaseline='middle';g.font='bold '+r*1.27+'px sans-serif';g.fillText(String(o.j+1),o.x,o.y+r*.065)}
+   }
+   g.globalAlpha=1
+ }
+ return pts
+}
+// Orthographic intersections of the original positive cubic kernels. Each
+// screen ray uses only the enabled balls, never an interpolated photograph.
+function renderSurface(g,n,which,list,rot,stem){
+ base(g,n);
+ const img=g.getImageData(0,0,n,n),buf=img.data,depth=new Float32Array(n*n).fill(-100);
+ const scale=.444*n/1.68, balls=list.filter(o=>o.on);
+ const norm=balls.map(o=>[...o.p,1/(o.r*o.r),o.w]);
+ const main=list[0].on,edge=new Array(256).fill(0),mask=new Uint8Array(n*n);
+ // The primary sphere alone reaches the level at r=1. A smaller subset
+ // of nonnegative fields can never extend beyond the six-field envelope.
+ const p=norm.length,uz=new Float64Array(p),cs=new Float64Array(p),wt=new Float64Array(p);
+ for(let i=0;i<p;i++){uz[i]=norm[i][2];wt[i]=norm[i][4]}
+ let gx,gy,gz;
+ function value(z){
+  let sum=-T;
+  for(let k=0;k<p;k++){
+   const dz=z-uz[k],t=cs[k]-dz*dz*norm[k][3];
+   if(t>0)sum+=wt[k]*t*t*t
+  }
+  return sum
+ }
+ const start=Math.max(0,Math.floor(n/2-1.081*scale)),end=n-start;
+ let count=0;
+ for(let Y=start;Y<end;Y++)for(let X=start;X<end;X++){
+   const x=(X+.5-n/2)/scale,y=(n/2-Y-.5)/scale,h=1.08**2-x*x-y*y;
+   if(h<=0)continue;
+   let z=Math.sqrt(h),hit=false,peak=0;
+   for(let k=0;k<p;k++){
+     const b=norm[k],dx=x-b[0],dy=y-b[1];
+     const q=cs[k]=1-(dx*dx+dy*dy)*b[3];
+     if(q>0)peak+=q*q*q*b[4]
+   }
+   if(peak<T)continue;
+   if(!main){
+    // Without the central kernel an isolated auxiliary ball may have no surface.
+    let lo=z,hi=z;
+    while(lo>=-z&&value(lo)<0){hi=lo;lo-=.012}
+    if(lo< -z)continue;
+    for(let k=0;k<13;k++){const m=(lo+hi)/2;if(value(m)>0)lo=m;else hi=m}
+    z=(hi+lo)/2
+   }
+   for(let it=0;it<10;it++){
+     gx=gy=gz=0;let f=-T;
+     for(let k=0;k<p;k++){
+       const b=norm[k],dz=z-uz[k],q=cs[k]-b[3]*dz*dz;
+       if(q<=0)continue;
+       const w=b[4]*q*q;
+       f+=w*q;
+       const c=w*b[3];
+       gx+=c*(x-b[0]);gy+=c*(y-b[1]);gz+=c*dz
+     }
+     if(Math.abs(f)<.000001||!main){hit=true;break}
+     if(gz<=1e-7)break;
+     z+=f/(6*gz);
+     if(z<-.4||z>1.09)break
+   }
+   if(!hit)continue;
+   const id=Y*n+X;depth[id]=z;mask[id]=1;count++;
+   const L=1/Math.sqrt(gx*gx+gy*gy+gz*gz);
+   const u=gx*L,v=gy*L,w=gz*L;
+   const a=Math.max(0,.4+.60*(-.54*u+.60*v+.59*w)),b=(1-w)**3;
+   const grain=(Math.sin(X*349.12+Y*728.26)*5178.4)%1;
+   const shine=Math.exp(-29*(u+.31)**2-125*(v-.43-.37*u)**2)*(.66+.23*grain)+.29*Math.exp(-115*(u-.66)**2-15*(v-.29)**2);
+   const glint=shine*132+grain*5;
+   const t=id*4;
+   buf[t]=108+118*a+21*b+glint;
+   buf[t+1]=18+35*a+20*b+glint*.96;
+   buf[t+2]=16+15*a+13*b+glint*.92;
+ }
+ // Record the projected skin boundary before drawing the separate calyx.
+ const outline=[];
+ if(main){
+  for(let i=0;i<256;i++){
+   const a=i*Math.PI/128,c=Math.cos(a),s=Math.sin(a);
+   let r=1.09;
+   for(;r>.94;r-=.5/scale)if(mask[Math.floor(n/2-s*r*scale)*n+Math.floor(n/2+c*r*scale)])break;
+   outline.push([c*r,s*r])
+  }
+ }else if(count){
+   // Trace actual occupied pixels for an auxiliary-only contour.
+   for(let y=start;y<end;y++)for(let x=start;x<end;x++){
+     const j=y*n+x;
+     if(mask[j]&&!(mask[j-1]&&mask[j+1]&&mask[j+n]&&mask[j-n]))outline.push([(x+.5-n/2)/scale,(n/2-y-.5)/scale])
+   }
+   outline.dots=true
+ }
+ if(stem&&main){
+   const c=original.fruit.slice(4*which,4*which+4);
+   for(const m of [original,leaves]){
+     const v=m.data,f=m.faces,proj=[];
+     for(let i=0;i<v.length;i+=10){
+       if(v[i+7]!==which||v[i+6]<3)continue;
+       const [x,y,z]=rot([0,1,2].map(j=>(v[i+j]/8192-c[j])/c[3]));
+       const [a,b,h]=rot([v[i+3]/32767,v[i+4]/32767,v[i+5]/32767]);
+       proj[i/10]=[n/2+x*scale,n/2-y*scale,z,Math.abs(-.45*a+.69*b+.565*h),v[i+9]/8192]
+     }
+     for(let i=0;i<f.length;i+=3){
+       const A=proj[f[i]],B=proj[f[i+1]],C=proj[f[i+2]];
+       if(!A||!B||!C)continue;
+       const [x,y]=A,dx=B[0]-x,dy=B[1]-y,ex=C[0]-x,ey=C[1]-y,det=dx*ey-dy*ex;
+       if(Math.abs(det)<1e-5)continue;
+       const x0=Math.max(0,Math.floor(Math.min(x,B[0],C[0]))),x1=Math.min(n,Math.ceil(Math.max(x,B[0],C[0])));
+       const y0=Math.max(0,Math.floor(Math.min(y,B[1],C[1]))),y1=Math.min(n,Math.ceil(Math.max(y,B[1],C[1])));
+       for(let Y=y0;Y<y1;Y++)for(let X=x0;X<x1;X++){
+         const bx=X+.5-x,by=Y+.5-y;
+         const u=(bx*ey-by*ex)/det,vv=(dx*by-dy*bx)/det,w=1-u-vv;
+         if(u<0||vv<0||w<0)continue;
+         const k=Y*n+X,z=w*A[2]+u*B[2]+vv*C[2];
+         if(z<depth[k])continue;
+         depth[k]=z;const t=4*k,L=w*A[3]+u*B[3]+vv*C[3],cut=A[4]>1.5;
+         const q=.38+.62*L+.08*Math.sin(38*u+vv*8);
+         buf[t]=cut?135:87*q;buf[t+1]=cut?118:112*q;buf[t+2]=cut?64:49*q
+       }
+     }
+   }
+ }
+ g.putImageData(img,0,0);
+ return {outline,count};
+}
+
+const $=id=>document.getElementById(id), canvases=['apart','inside','result'].map($),gc=canvases.map(c=>c.getContext('2d'));
+let which=0,[yaw,pitch]=preset[0],on=Array(6).fill(true),hover=-1,cache='',surface,rot,projected,raf=0,drag=null,hit=[];
+const tabs=Array.from(document.querySelectorAll('nav button'));
+const controls=names.map((nm,i)=>{
+ const b=document.createElement('button');
+ b.style.setProperty('--c',colors[i]);b.className='ball';
+ b.onclick=()=>{on[i]=!on[i];sync()};
+ b.onpointerenter=e=>{if(e.pointerType==='mouse'&&on[i]){hover=i;request()}};
+ b.onpointerleave=()=>{hover=-1;request()};
+ $('controls').appendChild(b);return b
+});
+function sync(){
+ const balls=six(which);
+ tabs.forEach((el,k)=>el.setAttribute('aria-pressed',String(k===which)));
+ controls.forEach((b,k)=>{
+  b.setAttribute('aria-pressed',String(on[k]));
+  const v=balls[k];
+  b.innerHTML='<span class="bhead"><span class="num">'+(k+1)+'</span>'+names[k]+'</span><samp>影響半径<b>'+v.r.toFixed(3)+'</b></samp><samp>強さ<b>'+v.w.toFixed(2)+'</b></samp>'
+ });
+ if(!on[hover])hover=-1;
+ $('count').textContent=on.filter(Boolean).length+' / 6';
+ $('stem').disabled=!on[0];
+ request()
+}
+function reset(){[yaw,pitch]=preset[which];hover=-1;request()}
+tabs.forEach((el,k)=>el.onclick=()=>{which=k;reset();sync()});
+$('one').onclick=()=>{on=on.map((_,i)=>i===0);sync()};
+$('all').onclick=()=>{on.fill(true);sync()};
+$('reset').onclick=reset;
+$('line').onchange=$('stem').onchange=request;
+$('spacing').oninput=()=>{$('multiple').textContent=(+$('spacing').value)+'×';request()};
+function request(){if(!raf)raf=requestAnimationFrame(paint)}
+function paint(){
+ raf=0;
+ const cap=drag?215:800;
+ const w=Math.min(850,Math.max(340,Math.round(canvases[0].clientWidth*Math.max(1.35,devicePixelRatio||1)))),n=Math.min(cap,w);
+ const key=[which,yaw,pitch,n,...on,$('stem').checked].join(',');
+ if(cache!==key){
+   const c=canvases[2];if(c.width!==n)c.width=c.height=n;
+   rot=project(yaw,pitch);
+   projected=six(which).map(o=>({...o,p:rot(o.point),on:on[o.j]}));
+   surface=renderSurface(gc[2],n,which,projected,rot,$('stem').checked);
+   if(!surface.count){
+     gc[2].fillStyle='#c0cde1';gc[2].font='500 '+n*.047+'px sans-serif';gc[2].textAlign='center';gc[2].fillText(on.some(Boolean)?'皮ができる強さに届きません':'すべての球がオフです',n*.5,n*.51)
+   }
+   $('state').textContent=surface.count?'表面あり':'表面なし';
+   cache=key
+ }
+ for(let i=0;i<2;i++){
+   const c=canvases[i];if(c.width!==w)c.width=c.height=w;
+   hit[i]=ballsView(gc[i],w,projected,i?1:+$('spacing').value,!!i,hover,$('line').checked?surface.outline:null);
+ }
+}
+function turn(dx,dy){yaw-=dx;pitch+=dy;request()}
+canvases.forEach((can,i)=>{
+ can.onpointerdown=e=>{
+   if(drag||e.button!==0)return;
+   can.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,path:0}
+ };
+ can.onpointermove=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   drag.x=e.clientX;drag.y=e.clientY;drag.path+=Math.hypot(dx,dy);
+   const unit=4/can.clientWidth;
+   if(drag.path>3)turn(dx*unit,dy*unit)
+ };
+ can.onpointercancel=can.onlostpointercapture=can.onpointerup=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const clicked=e.type==='pointerup'&&drag.path<=3;drag=null;
+   if(clicked&&i<2){
+     const r=can.getBoundingClientRect(),u=can.width/r.width,x=(e.clientX-r.left)*u,y=(e.clientY-r.top)*u;
+     const q=hit[i].map(o=>[o.j,Math.hypot(o.x-x,o.y-y),i?can.width*.054:o.R]).filter(p=>p[1]<=p[2]).sort((a,b)=>a[1]-b[1]);
+     hover=q.length&&hover!==q[0][0]?q[0][0]:-1
+   }
+   request()
+ };
+ can.onkeydown=e=>{
+  if(e.key.startsWith('Arrow')){
+    e.preventDefault();turn(.12*((e.key==='ArrowLeft')-(e.key==='ArrowRight')),.12*((e.key==='ArrowUp')-(e.key==='ArrowDown')))
+  }else if(e.key==='Home')reset()
+ }
+});
+window.onresize=request;sync();
+
+</script></body></html>
