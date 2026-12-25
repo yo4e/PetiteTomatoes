@@ -12,6 +12,8 @@
 | Unity | [標準形式の OBJ](https://docs.unity3d.com/6000.0/Documentation/Manual/3D-formats.html) を読み込み、作品の材質を指定する | 応用案。Unity 上での動作は未検証 |
 | Three.js | 岩の配列を [BufferGeometry](https://threejs.org/docs/pages/BufferGeometry.html) に渡す | 応用案。専用アダプターは未提供 |
 
+[実験 03B の Smooth Union](EXPERIMENT_03B.md) は、球の配列と丸め幅を [JavaScript または GLSL ES 3.00](experiments/03b/README.md) で評価する試作です。下の OBJ 出力は標本 T1 用です。03B の OBJ 出力や他のエンジンへの移植は未検証です。
+
 ## 形を取り出す
 
 Node.js を使い、リポジトリのルートで実行します。以下は Linux / macOS のシェルでの例です。出力先に同名のファイルがないことを確認してから試してください。
