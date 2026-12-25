@@ -2,7 +2,7 @@
 
 2026年12月25日　／　**比較実験。採用判断は保留。**
 
-[立体と断面を動かす](https://yo4e.github.io/PetiteTomatoes/bowl-lab/union.html)　·　[実装と入力例](experiments/03b/README.md)　·　[前の実験 03A](EXPERIMENT_03A.md)　·　[実験一覧](https://yo4e.github.io/PetiteTomatoes/)
+[白い器の四つの実](https://yo4e.github.io/PetiteTomatoes/bowl-lab/union.html?view=bowl)　·　[立体と断面を動かす](https://yo4e.github.io/PetiteTomatoes/bowl-lab/union.html)　·　[実装と入力例](experiments/03b/README.md)　·　[前の実験 03A](EXPERIMENT_03A.md)　·　[実験一覧](https://yo4e.github.io/PetiteTomatoes/)
 
 **球の位置、半径、つなぎ目の丸め幅。これだけを渡して、初めて見る形も同じ計算で作れるか。**
 
@@ -36,7 +36,7 @@
 ## データと検証範囲
 
 - 数値をすべて32ビットで並べた場合の形状一個分は、球数 × 16 B ＋ 4 B。実は **164 B**、もう一つは **180 B**。実際に置いた JSON はそれぞれ 282 B、307 B。
-- [公開用の単独 HTML](docs/bowl-lab/union.html) は 63,561 B（HTTP 圧縮前）。この中にプログラム、二つの作例、器、質感、操作画面が入る。比較画像は記録用で、デモでは読み込まない。シーンの保持量や一時メモリは未計測。[容量の数え方](BUDGET.md)
+- [公開用の単独 HTML](docs/bowl-lab/union.html) は 63,626 B（HTTP 圧縮前）。この中にプログラム、二つの作例、器、質感、操作画面が入る。比較画像は記録用で、デモでは読み込まない。シーンの保持量や一時メモリは未計測。[容量の数え方](BUDGET.md)
 - 作成時に JavaScript と GLSL の内外判定を比較した。6枚、計2,613,600画素の中心で探索条件をそろえると、違ったのは輪郭上の2画素。描画には Mesa の OpenGL ES 3 を使用。これは形の照合で、実機の描画性能や色の一致を示す数値ではない。
 - 距離に応じた球の自動増減、細部の破棄と再生成、複数の作り手での品質の比較は未検証。03A とは球の意味も個数も違う。両方式の優劣は決めていない。
 

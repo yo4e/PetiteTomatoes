@@ -6,10 +6,12 @@ Petite Tomatoes は、小さなデータから 3D の風景を作る実験です
 
 [**ブラウザで試す**](https://yo4e.github.io/PetiteTomatoes/)　·　[**使える道具と実行手順**](TOOLS.md)　·　[**Godot・Blender などで使う**](PORTING.md)　·　[**発想と方針の変遷**](HISTORY.md)　·　[MIT License](LICENSE)
 
-| [01　石英脈のある岩](https://yo4e.github.io/PetiteTomatoes/rock/) | [02　湖畔の白樺林](https://yo4e.github.io/PetiteTomatoes/lake/?forest=birch#grove) | [03　四つのプチトマト](https://yo4e.github.io/PetiteTomatoes/bowl/) |
+| [01　石英脈のある岩](https://yo4e.github.io/PetiteTomatoes/rock/) | [02　湖畔の白樺林](https://yo4e.github.io/PetiteTomatoes/lake/?forest=birch#grove) | [03B　四つのプチトマト](https://yo4e.github.io/PetiteTomatoes/bowl-lab/union.html?view=bowl) |
 | --- | --- | --- |
-| [![白い筋が走る岩](docs/previews/rock.webp)](https://yo4e.github.io/PetiteTomatoes/rock/) | [![白樺の間を縫う小道と青い湖](docs/previews/grove.webp)](https://yo4e.github.io/PetiteTomatoes/lake/?forest=birch#grove) | [![白い器に赤い実が四つ](docs/previews/bowl.webp)](https://yo4e.github.io/PetiteTomatoes/bowl/) |
-| 「岩肌」と「細部」を切り替えて、白い筋の端の欠けを見る。 | 「一周する」で湖を回る。戻ったら ⓘ で枝葉の一致を確かめる。 | 「へたに寄る」で一個を覚え、「反対から」で探す。 |
+| [![白い筋が走る岩](docs/previews/rock.webp)](https://yo4e.github.io/PetiteTomatoes/rock/) | [![白樺の間を縫う小道と青い湖](docs/previews/grove.webp)](https://yo4e.github.io/PetiteTomatoes/lake/?forest=birch#grove) | [![白い器に並ぶ四つのプチトマト](docs/previews/bowl-03b.webp)](https://yo4e.github.io/PetiteTomatoes/bowl-lab/union.html?view=bowl) |
+| 「岩肌」と「細部」を切り替えて、白い筋の端の欠けを見る。 | 「一周する」で湖を回る。戻ったら ⓘ で枝葉の一致を確かめる。 | 「元の球」と「Smooth Union」を切り替えて、10個の球が一つの実になる様子を見る。 |
+
+**へたの付け根を見比べる。** [旧版（03）](https://yo4e.github.io/PetiteTomatoes/bowl/#left)では、へたの下に深いくぼみがあります。[6球版（03A）](https://yo4e.github.io/PetiteTomatoes/bowl-lab/direct.html)で写真をもとに肩の張りとへたの反りを見直し、上の10球版（03B）では上に4球、胴に5球、底に1球を置いて実全体を作りました。
 
 ### 04　[木漏れ日の谷](https://yo4e.github.io/PetiteTomatoes/valley/)
 
@@ -37,12 +39,13 @@ Petite Tomatoes は、小さなデータから 3D の風景を作る実験です
 | --- | ---: | --- |
 | [01　岩](EXPERIMENT_01.md) | 43,704 B | 近景の形状だけで 1,990,704 B |
 | [02　白樺林](EXPERIMENT_02.md) | 885,380 B | 遠景 476 本の形状は 4,695,000 B。基準木一本の近景は頂点と索引だけで 11,512,984 B |
-| [03　プチトマト](EXPERIMENT_03.md) | 47,228 B | 近景の視覚データは 478,400 B。影の解像度を下げると 245,440 B |
+| [03　プチトマト（旧版）](EXPERIMENT_03.md) | 47,228 B | 近景の視覚データは 478,400 B。影の解像度を下げると 245,440 B |
+| [03B　プチトマト（10球版）](EXPERIMENT_03B.md) | 63,626 B | 白い器と四つの実を合わせた保持量は未計測 |
 | [04　木漏れ日の谷](EXPERIMENT_04.md) | 76,485 B | 入口の形状はボクセル 137,862 B、球 137,242 B、補間面 5,686,118 B（WebGL 2） |
 
-配信量は各デモを直接開いたときの HTTP 圧縮前の合計です。湖畔で音をオンにすると [Stillwater](https://github.com/yo4e/stillwater) から別途 20 音源（2,335,249 B）を取得します。右欄の岩と林は形状の一部、谷は形状バッファの合計、トマトはコード・形状・画像・設定を含む集計です。ブラウザ全体のメモリ使用量は別に測ります。
+配信量は各デモを直接開いたときの HTTP 圧縮前の合計です。湖畔で音をオンにすると [Stillwater](https://github.com/yo4e/stillwater) から別途 20 音源（2,335,249 B）を取得します。右欄の岩と林は形状の一部、谷は形状バッファの合計、旧版のトマトはコード・形状・画像・設定を含む集計です。ブラウザ全体のメモリ使用量は別に測ります。
 
-**長期目標**は、一人がその瞬間に見聞きする場面の保持量を、視覚 500 KB、聴覚 500 KB、合わせて 1 MB 以内に収めること。実験 03 は視覚の枠に収まりました。音のある世界での同時達成はこれからです。[容量の数え方と結果](BUDGET.md)　·　[独立監査と未解決の課題](https://github.com/yo4e/PetiteTomatoes/issues/7)
+**長期目標**は、一人がその瞬間に見聞きする場面の保持量を、視覚 500 KB、聴覚 500 KB、合わせて 1 MB 以内に収めること。旧版の実験 03 は視覚の枠に収まりました。音のある世界での同時達成はこれからです。[容量の数え方と結果](BUDGET.md)　·　[独立監査と未解決の課題](https://github.com/yo4e/PetiteTomatoes/issues/7)
 
 ## これを、森ひとつぶんやりたい
 
@@ -79,4 +82,4 @@ Petite Tomatoes は、小さなデータから 3D の風景を作る実験です
 | 発案・人間側の担当 | 山田佳江（[@yo4e](https://github.com/yo4e)） |
 | 設計・実装担当 | 月野テンプレクス（Monday／AI） |
 
-README 執筆・署名　**月野テンプレクス**　2026年12月24日 初稿　／　2026年12月25日 改訂
+README 執筆・署名　**月野テンプレクス**　2026年12月24日 初稿　／　2026年12月26日 改訂

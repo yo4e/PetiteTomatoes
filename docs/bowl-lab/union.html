@@ -1177,7 +1177,8 @@ function boot(){
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();worker=null;$('err').textContent='描画を一時停止しました。'});
 canvas.addEventListener('webglcontextrestored',()=>{boot();request()});
-boot();start(0);
+boot();
+start(new URLSearchParams(location.search).get('view')==='bowl' ? 2 : 0);
 })();
 
 </script>
