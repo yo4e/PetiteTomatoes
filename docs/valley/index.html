@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172e29">
+<title>木漏れ日の谷 ｜ Petite Tomatoes 実験 04</title>
+<meta name="description" content="遠くは大きな球、近くは小さな球。木漏れ日の谷を歩いて、ボクセルから球、補間、仕上げまで、同じ景色で見比べる。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23e44a2e'/%3E%3Cpath fill='%23293123' d='M5 6l8 1L17 0l1 6 10 1-8 3 3 5-7-3-7 3 3-6Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="valley.css">
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="木漏れ日の谷。W A S D で移動、ドラッグで視線を動かします。"></canvas>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+  <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+  <symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.4"/><circle cx="7" cy="15.6" r="4.4"/><circle cx="17" cy="15.6" r="4.4"/></symbol>
+  <symbol id="skin" viewBox="0 0 24 24"><path d="M8 4.5a4.6 4.6 0 0 1 8 0c1.6 3.6.9 4.6 4.2 7.9 3.3 3.9.1 9.6-4.8 8.1a10.7 10.7 0 0 0-6.8 0c-4.9 1.5-8.1-4.2-4.8-8.1C7.1 9.1 6.4 8.1 8 4.5Z"/><path d="M7 15c1.3-2.3 3.8-4 4.2-6.7"/></symbol>
+  <symbol id="leaf" viewBox="0 0 24 24"><path d="M5 18C.8 8.3 9.3 4.1 21 3c0 12-4.4 19.3-16 15Zm-3 4 13-13M9 15h5"/></symbol>
+  <symbol id="path" viewBox="0 0 24 24"><path d="M17 2a4.4 4.4 0 0 1 4 4.3c0 2.6-4.1 6.7-4.1 6.7s-4.2-4.1-4.2-6.7A4.3 4.3 0 0 1 17 2Zm0 4v.2"/><circle cx="5" cy="18" r="2.7"/><path d="M8 18h7q6 0 4-4M9 6H7a3 3 0 0 0 0 6h3"/></symbol>
+  <symbol id="stat" viewBox="0 0 24 24"><path d="M4 20V10m5.3 10V4m5.3 16v-7m5.3 7V7"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.5c-1 .6-1.5.9-1.5 2.5m0 3v.1"/></symbol>
+  <symbol id="hide" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4c0-1 1-1.4 2-.8L21 11c.9.6.9 1.4 0 2L8 20.8c-1 .6-2 .2-2-.8z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M7.5 5v14m9-14v14"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7M6 9v11h12V9m-8 11v-7h4v7"/></symbol>
+</svg>
+<div id="veil"></div>
+<header>
+  <div class="title">
+    <a href="../" title="実験一覧に戻る" aria-label="Petite Tomatoes 実験一覧"><svg viewBox="0 0 32 32" class="fruit"><path fill="#ff6845" d="M16 6C6 3 1 11 2 19c1 7 7 11 14 11s14-5 14-13S24 4 16 6Z"/><path fill="#c8e28d" d="M15 6 13 1l3-1 1 6 8-3-6 5 6 4-8-2-4 6 1-7-8 2 6-4-4-4Z"/></svg>Petite Tomatoes<span>04</span></a>
+    <h1>木漏れ日の谷</h1>
+  </div>
+  <nav aria-label="操作">
+    <button data-panel="places" title="場所を選ぶ" aria-label="場所を選ぶ"><svg><use href="#path"/></svg><span>場所</span></button>
+    <button data-panel="stats" title="球の大きさと計測" aria-label="球の大きさと計測"><svg><use href="#stat"/></svg><span>計測</span></button>
+    <button data-panel="manual" aria-label="歩き方" title="歩き方"><svg><use href="#help"/></svg></button>
+    <button id="hideBtn" aria-label="景色だけにする" title="景色だけにする（H）"><svg><use href="#hide"/></svg></button>
+  </nav>
+</header>
+<aside id="panel" hidden>
+  <button class="close" id="closeBtn" aria-label="閉じる"><svg><use href="#close"/></svg></button>
+  <section id="places" hidden>
+    <h2>場所を選ぶ</h2>
+    <div class="where">
+      <button data-place="start">小道の入口<small>出発点まで戻る</small></button>
+      <button data-place="tree">赤い木のそば<small>小さくなった球を観察</small></button>
+      <button data-place="cross">五つの球<small>原案の十字を正面から</small></button>
+      <button data-place="gate">石の門<small>そのまま前へ歩いてくぐる</small></button>
+      <button data-place="hill">見晴らし台<small>谷全体と地面の格子</small></button>
+    </div>
+    <a class="back" href="../">実験一覧に戻る</a>
+  </section>
+  <section id="stats" hidden>
+    <h2>球の大きさと計測</h2>
+    <div class="switch" id="targets" aria-label="計測対象"><button data-target="0">赤い木</button><button data-target="1">十字</button><button data-target="2">石の門</button></div>
+    <div class="switch" id="levels" aria-label="対象の格子"><button data-lod="-1">自動</button><button data-lod="0">粗</button><button data-lod="1">中</button><button data-lod="2">細</button></div>
+    <p id="scope"></p>
+    <dl>
+      <dt>マスの一辺 ＝ 球径</dt><dd id="spacing"></dd>
+      <dt>占有マス ＝ 球数</dt><dd id="nballs"></dd>
+      <dt>配置の照合値</dt><dd id="signature"></dd>
+      <dt>今回の生成時間</dt><dd id="elapsed"></dd>
+    </dl>
+    <p id="repro"></p>
+    <h3>谷全体</h3>
+    <dl>
+      <dt>全マスのうち占有分</dt><dd id="total"></dd>
+      <dt id="memLabel">形状バッファ</dt><dd id="mem"></dd>
+      <dt>描画する三角形</dt><dd id="tris"></dd>
+    </dl>
+    <p id="cost">形状は GPU に送った頂点・索引・インスタンスの合計。ボクセルと球は1マス3バイト。影や模様の画像、生成中のメモリは別です。</p>
+    <label><input id="paintRaw" type="checkbox"> ボクセルと球にも模様を貼る</label>
+    <a class="back" href="https://github.com/yo4e/PetiteTomatoes/blob/main/EXPERIMENT_04.md" target="_blank" rel="noopener">測り方と実験記録</a>
+  </section>
+  <section id="manual" hidden>
+    <h2>谷の歩き方</h2>
+    <p>物のあるマスを一つずつ球に置き換え、その間をなめらかにつなぎ、表面に模様を貼りました。</p>
+    <p>まず「球」を選んで「赤い木を往復」。同じ木に近づくほど、球が小さく、数が多くなります。途中で他の表示にも切り替えられます。</p>
+    <dl class="guide">
+      <dt>歩く</dt><dd>W A S D ／ ↑ ↓</dd>
+      <dt>見回す</dt><dd>ドラッグ ／ ← →</dd>
+      <dt>スマホ</dt><dd>左側で移動・右側で視線</dd>
+      <dt>表示切替</dt><dd>1 〜 4</dd>
+      <dt>往復・一時停止</dt><dd>スペース</dd>
+      <dt>出発点</dt><dd>R</dd>
+      <dt>景色だけ・戻す</dt><dd>H ／ ダブルタップ</dd>
+    </dl>
+    <p>「場所」から十字の前へ移ると、原案の5マスをそのまま見比べられます。「計測」では同じ位置で球の大きさを変えられます。</p>
+    <div class="links"><a href="https://github.com/yo4e/PetiteTomatoes/blob/main/CONCEPT.md#ボクセルを球に置き換える" target="_blank" rel="noopener">原案の図</a><a href="../">実験一覧</a></div>
+  </section>
+</aside>
+<div id="stick" hidden><i></i></div>
+<div id="deck">
+  <button id="live" title="計測を開く" aria-label="観察対象の計測を開く">
+    <span id="who">赤い木</span><span id="range"></span><i></i><span id="width"></span><i></i><span id="amount"></span>
+  </button>
+  <div class="dock">
+    <div id="modes" role="group" aria-label="表示を切り替える">
+      <button data-mode="0"><svg><use href="#box"/></svg>ボクセル</button>
+      <button data-mode="1"><svg><use href="#ball"/></svg>球</button>
+      <button data-mode="2"><svg><use href="#skin"/></svg>補間</button>
+      <button data-mode="3" aria-pressed="true"><svg><use href="#leaf"/></svg>仕上げ</button>
+    </div>
+    <button id="tour"><svg><use id="playIcon" href="#play"/></svg><span>赤い木を往復</span></button>
+  </div>
+  <div class="hints"><span class="desktop">W A S D で歩く　·　ドラッグで見回す</span><span class="touch">左で歩く　·　右で見回す</span><span>　·　</span><button id="backHome">出発点に戻る</button></div>
+</div>
+<div id="notice" role="status" hidden></div>
+<div id="loading" role="status"><strong>木漏れ日の谷</strong><span id="loadText">格子に球を置いています</span><a id="fallback" hidden href="../">実験一覧へ戻る</a></div>
+<noscript>JavaScript を有効にしてください。</noscript>
+<script src="kernel.js"></script>
+<script src="world.js"></script>
+<script src="build.js"></script>
+<script src="material.js"></script>
+<script src="renderer.js"></script>
+<script src="cpu.js"></script>
+<script src="walk.js"></script>
+</body></html>

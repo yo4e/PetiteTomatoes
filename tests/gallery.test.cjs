@@ -6,7 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../docs');
 const html = dir => fs.readFileSync(path.join(root, dir, 'index.html'), 'utf8');
 const home = html('');
-const scenes = ['bowl', 'lake', 'rock'];
+const scenes = ['bowl', 'lake', 'rock', 'valley'];
 
 test('The gallery opens each experiment and each experiment links back', () => {
   for (const scene of scenes) {
@@ -36,10 +36,10 @@ test('All site routes and local resources resolve under the Pages project path',
   }
 });
 
-test('Gallery loads only three small previews and no demo code', t => {
+test('Gallery loads only four small previews and no demo code', t => {
   assert.doesNotMatch(home, /<(?:script|canvas|iframe|audio|video)\b|\b(?:url|fetch)\s*\(|rel="(?:preload|prefetch|stylesheet)"/i);
   const previews = [...home.matchAll(/<img\s+src="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(previews.sort(), ['previews/bowl.webp','previews/grove.webp','previews/rock.webp']);
+  assert.deepEqual(previews.sort(), ['previews/bowl.webp','previews/grove.webp','previews/rock.webp','previews/valley.webp']);
   let bytes = Buffer.byteLength(home);
   for (const name of previews) {
     const image = fs.readFileSync(path.join(root, name));

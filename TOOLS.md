@@ -12,6 +12,7 @@
 | 距離に応じて作り直す | [walk.js](docs/lake/walk.js) と [neighbor.js](docs/lake/neighbor.js) | 湖畔での切り替え・再生成の実装例 |
 | 器や実の描き方を調べる | [bowl/index.html](docs/bowl/index.html) | 画面・生成・描画を含む単独 HTML |
 | 六つの球と果皮の関係を見る | [球の比較画面](https://yo4e.github.io/PetiteTomatoes/bowl-lab/balls.html) と [実験 03A](EXPERIMENT_03A.md) | 球の個別表示、メッシュと直接描画の比較、容量の再計算 |
+| ボクセルから球、補間、質感までを追う | [木漏れ日の谷](https://yo4e.github.io/PetiteTomatoes/valley/) と [実験 04](EXPERIMENT_04.md) | 同じ視点で四段階を比較。赤い木への往復、距離別の球数・形状データの計測 |
 | 球の配置から別の形を試す | [Smooth Union の比較画面](https://yo4e.github.io/PetiteTomatoes/bowl-lab/union.html) と [実験 03B のコード・作例](experiments/03b/README.md) | 丸め幅と断面の比較、JSON の編集・保存。方式の採用は未定 |
 | 湖畔の音を調べる | [ambience.js](docs/lake/ambience.js) | 外部音源を Web Audio で鳴らす実装例 |
 | 容量や再現性を確かめる | [テスト一覧](tests) と [計測規則](BUDGET.md) | 配列、輪郭、保持量の比較 |
@@ -77,6 +78,10 @@ node -e "require('./docs/generator.js'); require('./docs/lake/birch.js'); requir
 
 [実験用の JavaScript](experiments/03b/petite-union.js) は Node.js でも動きます。[呼び出し例](experiments/03b/README.md)では、同じ視線が穴を通るかを丸め幅を変えて調べます。
 
+## 格子から歩ける谷を作る
+
+[木漏れ日の谷](docs/valley/)は WebGL 2 で動作します。使えない場合は Canvas 2D に切り替わります。仕組みを追うには、[占有マスを決める](docs/valley/world.js) → [球の配置と補間](docs/valley/kernel.js) → [表示用の形を作る](docs/valley/build.js) の順に読みます。[実験 04 の集計](tests/valley-census.cjs)はブラウザを使わず、指定地点の格子と補間面を取り出す例です。
+
 ## 画像と音
 
 **画像を作り直す場合だけ**、次の道具を使います。各ソースの冒頭にコマンドがあります。作業用フォルダで変換し、結果を見てから `docs/lake/` の画像と入れ替えます。
@@ -96,8 +101,9 @@ node -e "require('./docs/generator.js'); require('./docs/lake/birch.js'); requir
 
 | コマンド | 確かめること |
 | --- | --- |
-| `node --test tests/*.test.cjs` | 三つのデモ、一覧、距離制御、標本 T1 の回帰試験 |
+| `node --test tests/*.test.cjs` | 四つのデモ、一覧、距離制御、標本 T1 の回帰試験 |
 | [`node --test tests/union-lab.test.cjs`](tests/union-lab.test.cjs) | 実験 03B の球の寄与、穴の開閉、入力順、公開 HTML と作例の一致など |
+| [`node tests/valley-census.cjs`](tests/valley-census.cjs) | 実験 04 の配信量、視点ごとの形状、赤い木・十字・門の格子別の球数と照合値 |
 | [`node tests/compare.cjs`](tests/compare.cjs) | 岩の輪郭を 144 分割版と四方向から比較。42 分割の行だけは削りも省略 |
 | [`node tests/birch-census.cjs`](tests/birch-census.cjs) | 全 476 本を順に精密化し、照合値の種類と容量を集計。時間のかかる処理 |
 | [`node ptsg/crosscheck.cjs`](ptsg/crosscheck.cjs) | T1 の JavaScript 版と [Python 版](ptsg/independent.py)を 150 条件で比較。`python3` も必要 |
