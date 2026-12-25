@@ -1,0 +1,324 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1200" viewBox="0 0 1600 1200" role="img" aria-labelledby="title desc" xml:lang="ja">
+<title id="title">Petite Tomatoes 初期構想｜ボクセルを球に置き換える</title>
+<desc id="desc">十字形に並ぶ五つのマスを、同じ位置の五つの球に置き換える。隣り合う球の間をなめらかに補間し、できた表面にテクスチャを貼る。下段の木は、遠くでは大きな球、近くでは小さな球で同じ物を表す例。右下は三次元の格子に球を置いた例。軽くなるかは未検証。</desc>
+<defs>
+  <radialGradient id="jade" cx="27%" cy="20%" r="82%">
+    <stop stop-color="#d3ebc1"/><stop offset=".31" stop-color="#8fc79c"/><stop offset=".72" stop-color="#4a997e"/><stop offset="1" stop-color="#206453"/>
+  </radialGradient>
+  <radialGradient id="copper" cx="26%" cy="17%" r="86%">
+    <stop stop-color="#ffe1a8"/><stop offset=".38" stop-color="#d39959"/><stop offset=".8" stop-color="#a15b31"/><stop offset="1" stop-color="#793c21"/>
+  </radialGradient>
+  <linearGradient id="surface" x1="15%" y1="0%" x2="77%" y2="100%">
+    <stop stop-color="#c5e7b9"/><stop offset=".43" stop-color="#7dbc90"/><stop offset=".78" stop-color="#4d997e"/><stop offset="1" stop-color="#216956"/>
+  </linearGradient>
+  <linearGradient id="maple" x1="16%" y1="0%" x2="77%" y2="100%">
+    <stop stop-color="#ffe3a2"/><stop offset=".52" stop-color="#e7aa5b"/><stop offset="1" stop-color="#b86631"/>
+  </linearGradient>
+  <path id="outline" d="M0 -114 C22 -114 35 -99 38 -79 C41 -53 53 -41 79 -38 C99 -35 114 -22 114 0 C114 22 99 35 79 38 C53 41 41 53 38 79 C35 99 22 114 0 114 C-22 114 -35 99 -38 79 C-41 53 -53 41 -79 38 C-99 35 -114 22 -114 0 C-114 -22 -99 -35 -79 -38 C-53 -41 -41 -53 -38 -79 C-35 -99 -22 -114 0 -114 Z"/>
+  <clipPath id="clip"><use xlink:href="#outline"/></clipPath>
+  <path id="grid" d="M-114 -114H114V114H-114Z M-114 -38H114 M-114 38H114 M-38 -114V114 M38 -114V114" fill="none" stroke="#a1b7aa" stroke-width="1.65" stroke-dasharray="5 5"/>
+  <rect id="cell" x="-38" y="-38" width="76" height="76" stroke="#2e6957" stroke-width="2.4"/>
+  <circle id="ball" r="38"/>
+  <g id="five">
+    <use xlink:href="#ball" y="-76"/><use xlink:href="#ball" x="-76"/><use xlink:href="#ball"/><use xlink:href="#ball" x="76"/><use xlink:href="#ball" y="76"/>
+  </g>
+  <g id="shine" clip-path="url(#clip)">
+    <use xlink:href="#outline" transform="translate(-3 -5)" fill="none" stroke="#733c18" stroke-width="8" opacity=".13"/>
+    <use xlink:href="#outline" transform="translate(4 6)" fill="none" stroke="white" stroke-width="9" opacity=".25"/>
+  </g>
+</defs>
+<rect width="1600" height="1200" fill="#faf8f1"/>
+<g font-family="'Noto Sans CJK JP','Hiragino Sans','Yu Gothic',sans-serif">
+<!-- Header -->
+<g transform="translate(62 26) scale(1.22)">
+  <circle cx="16" cy="18" r="13" fill="#e44a2e"/>
+  <path fill="#293123" d="M5 6l8 1L17 0l1 6 10 1-8 3 3 5-7-3-7 3 3-6Z"/>
+</g>
+<text x="114" y="57" font-size="32" font-weight="700" fill="#193d34" text-anchor="start" font-family="Georgia,'Liberation Serif',serif">Petite Tomatoes</text>
+<path d="M372 47L1267 47" fill="none" stroke="#c6cfc3" stroke-width="1.7" />
+<text x="1534" y="55" font-size="23" font-weight="700" fill="#b33b25" text-anchor="end" letter-spacing="2">初期構想　／　未検証</text>
+<text x="62" y="136" font-size="54" font-weight="700" fill="#193d34" text-anchor="start" >ボクセルを球に置き換える</text>
+<text x="66" y="188" font-size="29" font-weight="500" fill="#465e54" text-anchor="start" >球の大きさを距離に合わせて変えれば、世界をもっと軽く描けるだろうか。</text>
+<path d="M64 226L1536 226" fill="none" stroke="#c6cfc3" stroke-width="2" />
+<text x="232" y="287" font-size="31" font-weight="700" fill="#193d34" text-anchor="middle" ><tspan fill="#b33b25" font-family="Georgia,serif" font-size="30">01</tspan>　ボクセル</text>
+<text x="232" y="593" font-size="24" font-weight="500" fill="#465e54" text-anchor="middle" >物があるマスを示す</text>
+<path d="M390 435L445 435" fill="none" stroke="#b33b25" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M435 425l13 10 -13 10" fill="none" stroke="#b33b25" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="610" y="287" font-size="31" font-weight="700" fill="#193d34" text-anchor="middle" ><tspan fill="#b33b25" font-family="Georgia,serif" font-size="30">02</tspan>　球に置き換える</text>
+<text x="610" y="593" font-size="24" font-weight="500" fill="#465e54" text-anchor="middle" >同じ位置に一つずつ置く</text>
+<path d="M768 435L823 435" fill="none" stroke="#b33b25" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M813 425l13 10 -13 10" fill="none" stroke="#b33b25" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="990" y="287" font-size="31" font-weight="700" fill="#193d34" text-anchor="middle" ><tspan fill="#b33b25" font-family="Georgia,serif" font-size="30">03</tspan>　なめらかに補間</text>
+<text x="990" y="593" font-size="24" font-weight="500" fill="#465e54" text-anchor="middle" >隣り合う球の間をつなぐ</text>
+<path d="M1148 435L1203 435" fill="none" stroke="#b33b25" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M1193 425l13 10 -13 10" fill="none" stroke="#b33b25" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1368" y="287" font-size="31" font-weight="700" fill="#193d34" text-anchor="middle" ><tspan fill="#b33b25" font-family="Georgia,serif" font-size="30">04</tspan>　テクスチャを貼る</text>
+<text x="1368" y="593" font-size="24" font-weight="500" fill="#465e54" text-anchor="middle" >できた表面に模様をのせる</text>
+<g id="occupied" transform="translate(232 435)">
+<use xlink:href="#grid" x="0" y="0" />
+<use xlink:href="#cell" x="0" y="-76" fill="#a7d6b2"/>
+<use xlink:href="#cell" x="-76" y="0" fill="#a7d6b2"/>
+<use xlink:href="#cell" x="0" y="0" fill="#a7d6b2"/>
+<use xlink:href="#cell" x="76" y="0" fill="#a7d6b2"/>
+<use xlink:href="#cell" x="0" y="76" fill="#a7d6b2"/>
+</g>
+<g id="replace" transform="translate(610 435)">
+<use xlink:href="#grid" x="0" y="0" />
+<use xlink:href="#five" x="0" y="0" fill="url(#jade)" stroke="#295e4d" stroke-width="1.8"/>
+</g>
+<g id="interpolate" transform="translate(990 435)">
+<use xlink:href="#outline" x="0" y="0" fill="url(#surface)"/>
+<use xlink:href="#shine" x="0" y="0" />
+<use xlink:href="#five" x="0" y="0" fill="none" stroke="#1c5542" stroke-width="2" stroke-dasharray="5 5" opacity=".73"/>
+<use xlink:href="#outline" x="0" y="0" fill="none" stroke="#205d4a" stroke-width="2.8"/>
+</g>
+<g id="texture" transform="translate(1368 435)">
+<use xlink:href="#outline" x="0" y="0" fill="url(#maple)"/>
+<g id="wood-grain" clip-path="url(#clip)">
+<g transform="rotate(-26)" fill="none">
+<path d="M-122 -108.11 C-80 -106.77 -65 -100.11 -37 -106 S-5 -110.09 18 -111.09 S54 -118.11 82 -113 S111 -120 124 -122" stroke="#91461a" stroke-width="3.6" opacity=".58"/>
+<path d="M-122 -94.42 C-80 -107.16 -65 -86.42 -37 -97 S-5 -101.63 18 -102.63 S54 -104.42 82 -104 S111 -111 124 -113" stroke="#fff2bf" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 -86.4 C-80 -96.2 -65 -78.4 -37 -88 S-5 -93.31 18 -94.31 S54 -96.4 82 -95 S111 -102 124 -104" stroke="#91461a" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 -82.83 C-80 -76.33 -65 -74.83 -37 -79 S-5 -85.16 18 -86.16 S54 -92.83 82 -86 S111 -93 124 -95" stroke="#91461a" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 -77 C-80 -61 -65 -69 -37 -70 S-5 -77.24 18 -78.24 S54 -87 82 -77 S111 -84 124 -86" stroke="#fff2bf" stroke-width="3.6" opacity=".58"/>
+<path d="M-122 -64.97 C-80 -58.05 -65 -56.97 -37 -61 S-5 -69.59 18 -70.59 S54 -74.97 82 -68 S111 -75 124 -77" stroke="#91461a" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 -50.51 C-80 -59.99 -65 -42.51 -37 -52 S-5 -62.3 18 -63.3 S54 -60.51 82 -59 S111 -66 124 -68" stroke="#91461a" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 -40.36 C-80 -53.27 -65 -32.36 -37 -43 S-5 -55.44 18 -56.44 S54 -50.36 82 -50 S111 -57 124 -59" stroke="#fff2bf" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 -35.96 C-80 -35.08 -65 -27.96 -37 -34 S-5 -49.14 18 -50.14 S54 -45.96 82 -41 S111 -48 124 -50" stroke="#91461a" stroke-width="3.6" opacity=".58"/>
+<path d="M-122 -31.61 C-80 -16.78 -65 -23.61 -37 -25 S-5 -43.54 18 -44.54 S54 -41.61 82 -32 S111 -39 124 -41" stroke="#91461a" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 -21.55 C-80 -9.9 -65 -13.55 -37 -16 S-5 -38.82 18 -39.82 S54 -31.55 82 -23 S111 -30 124 -32" stroke="#fff2bf" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 -7.1 C-80 -11.81 -65 0.9 -37 -7 S-5 -35.2 18 -36.2 S54 -17.1 82 -14 S111 -21 124 -23" stroke="#91461a" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 5 C-80 -9 -65 13 -37 2 S-5 -32.98 18 -33.98 S54 -5 82 -5 S111 -12 124 -14" stroke="#91461a" stroke-width="3.6" opacity=".58"/>
+<path d="M-122 10.9 C-80 6.19 -65 18.9 -37 11 S-5 41.98 18 40.98 S54 0.9 82 4 S111 -3 124 -5" stroke="#fff2bf" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 14.45 C-80 26.1 -65 22.45 -37 20 S-5 44.2 18 43.2 S54 4.45 82 13 S111 6 124 4" stroke="#91461a" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 22.39 C-80 37.22 -65 30.39 -37 29 S-5 47.82 18 46.82 S54 12.39 82 22 S111 15 124 13" stroke="#91461a" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 36.04 C-80 36.92 -65 44.04 -37 38 S-5 52.54 18 51.54 S54 26.04 82 31 S111 24 124 22" stroke="#fff2bf" stroke-width="3.6" opacity=".58"/>
+<path d="M-122 49.64 C-80 36.73 -65 57.64 -37 47 S-5 58.14 18 57.14 S54 39.64 82 40 S111 33 124 31" stroke="#91461a" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 57.49 C-80 48.01 -65 65.49 -37 56 S-5 64.44 18 63.44 S54 47.49 82 49 S111 42 124 40" stroke="#91461a" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 61.03 C-80 67.95 -65 69.03 -37 65 S-5 71.3 18 70.3 S54 51.03 82 58 S111 51 124 49" stroke="#fff2bf" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 67 C-80 83 -65 75 -37 74 S-5 78.59 18 77.59 S54 57 82 67 S111 60 124 58" stroke="#91461a" stroke-width="3.6" opacity=".58"/>
+<path d="M-122 79.17 C-80 85.67 -65 87.17 -37 83 S-5 86.24 18 85.24 S54 69.17 82 76 S111 69 124 67" stroke="#91461a" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 93.6 C-80 83.8 -65 101.6 -37 92 S-5 94.16 18 93.16 S54 83.6 82 85 S111 78 124 76" stroke="#fff2bf" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 103.58 C-80 90.84 -65 111.58 -37 101 S-5 102.31 18 101.31 S54 93.58 82 94 S111 87 124 85" stroke="#91461a" stroke-width="1.9" opacity=".58"/>
+<path d="M-122 107.89 C-80 109.23 -65 115.89 -37 110 S-5 110.63 18 109.63 S54 97.89 82 103 S111 96 124 94" stroke="#91461a" stroke-width="3.6" opacity=".58"/>
+<path d="M-16 3 Q20 -34 48 1 Q22 39 -16 3 Z M-4 4 Q19 -20 36 2 Q20 23 -4 4 Z" stroke="#90451f" stroke-width="2.3" opacity=".7"/>
+<ellipse cx="17" cy="3" rx="8" ry="5" fill="#9b5027"/></g>
+</g>
+<use xlink:href="#shine" x="0" y="0" />
+<use xlink:href="#outline" x="0" y="0" fill="none" stroke="#915125" stroke-width="2.8"/>
+</g>
+<path d="M64 638L1536 638" fill="none" stroke="#c6cfc3" stroke-width="2" />
+<path d="M932 676L932 1107" fill="none" stroke="#c6cfc3" stroke-width="2" />
+<g id="distance" >
+<text x="65" y="704" font-size="32" font-weight="700" fill="#193d34" text-anchor="start" >距離に合わせて球の大きさを変える</text>
+<text x="882" y="702" font-size="21" font-weight="500" fill="#465e54" text-anchor="end" >同じ木を同じ縮尺で比較</text>
+<g id="far" transform="translate(236 750)">
+<path d="M-121 301L121 301" fill="none" stroke="#b9baaa" stroke-width="2" />
+<ellipse cx="0" cy="304" rx="76" ry="5" fill="#b4b49b" opacity=".23"/>
+<path d="M-64.5 298Q-63 271 -24 259 Q-19 257 -19 240 L-19 95H19 V240Q19 257 24 259Q63 271 64.5 298Z" fill="#f4e2c5"/>
+<use xlink:href="#outline" x="0" y="0" transform="translate(0 64.5) scale(0.5657894736842105)" fill="#d9e8cc"/>
+<defs><circle id="far-leaf" r="21.5" fill="url(#jade)" stroke="#276453" stroke-width="1.3"/><circle id="far-wood" r="21.5" fill="url(#copper)" stroke="#814529" stroke-width="1.3"/></defs>
+<use xlink:href="#far-leaf" x="0" y="21.5" />
+<use xlink:href="#far-leaf" x="-43" y="64.5" />
+<use xlink:href="#far-leaf" x="0" y="64.5" />
+<use xlink:href="#far-leaf" x="43" y="64.5" />
+<use xlink:href="#far-leaf" x="0" y="107.5" />
+<use xlink:href="#far-wood" x="0" y="150.5" />
+<use xlink:href="#far-wood" x="0" y="193.5" />
+<use xlink:href="#far-wood" x="0" y="236.5" />
+<use xlink:href="#far-wood" x="-43" y="279.5" />
+<use xlink:href="#far-wood" x="0" y="279.5" />
+<use xlink:href="#far-wood" x="43" y="279.5" />
+<text x="0" y="353" font-size="29" font-weight="700" fill="#193d34" text-anchor="middle" >遠くは大きな球</text>
+</g>
+<g id="near" transform="translate(765 750)">
+<path d="M-121 301L121 301" fill="none" stroke="#b9baaa" stroke-width="2" />
+<ellipse cx="0" cy="304" rx="76" ry="5" fill="#b4b49b" opacity=".23"/>
+<path d="M-64.5 298Q-63 271 -24 259 Q-19 257 -19 240 L-19 95H19 V240Q19 257 24 259Q63 271 64.5 298Z" fill="#f4e2c5"/>
+<use xlink:href="#outline" x="0" y="0" transform="translate(0 64.5) scale(0.5657894736842105)" fill="#d9e8cc"/>
+<defs><circle id="near-leaf" r="7.17" fill="url(#jade)" stroke="#276453" stroke-width="0.65"/><circle id="near-wood" r="7.17" fill="url(#copper)" stroke="#814529" stroke-width="0.65"/></defs>
+<use xlink:href="#near-leaf" x="-14.33" y="7.17" />
+<use xlink:href="#near-leaf" x="0" y="7.17" />
+<use xlink:href="#near-leaf" x="14.33" y="7.17" />
+<use xlink:href="#near-leaf" x="-14.33" y="21.5" />
+<use xlink:href="#near-leaf" x="0" y="21.5" />
+<use xlink:href="#near-leaf" x="14.33" y="21.5" />
+<use xlink:href="#near-leaf" x="-28.67" y="35.83" />
+<use xlink:href="#near-leaf" x="-14.33" y="35.83" />
+<use xlink:href="#near-leaf" x="0" y="35.83" />
+<use xlink:href="#near-leaf" x="14.33" y="35.83" />
+<use xlink:href="#near-leaf" x="28.67" y="35.83" />
+<use xlink:href="#near-leaf" x="-57.33" y="50.17" />
+<use xlink:href="#near-leaf" x="-43" y="50.17" />
+<use xlink:href="#near-leaf" x="-28.67" y="50.17" />
+<use xlink:href="#near-leaf" x="-14.33" y="50.17" />
+<use xlink:href="#near-leaf" x="0" y="50.17" />
+<use xlink:href="#near-leaf" x="14.33" y="50.17" />
+<use xlink:href="#near-leaf" x="28.67" y="50.17" />
+<use xlink:href="#near-leaf" x="43" y="50.17" />
+<use xlink:href="#near-leaf" x="57.33" y="50.17" />
+<use xlink:href="#near-leaf" x="-57.33" y="64.5" />
+<use xlink:href="#near-leaf" x="-43" y="64.5" />
+<use xlink:href="#near-leaf" x="-28.67" y="64.5" />
+<use xlink:href="#near-leaf" x="-14.33" y="64.5" />
+<use xlink:href="#near-leaf" x="0" y="64.5" />
+<use xlink:href="#near-leaf" x="14.33" y="64.5" />
+<use xlink:href="#near-leaf" x="28.67" y="64.5" />
+<use xlink:href="#near-leaf" x="43" y="64.5" />
+<use xlink:href="#near-leaf" x="57.33" y="64.5" />
+<use xlink:href="#near-leaf" x="-57.33" y="78.83" />
+<use xlink:href="#near-leaf" x="-43" y="78.83" />
+<use xlink:href="#near-leaf" x="-28.67" y="78.83" />
+<use xlink:href="#near-leaf" x="-14.33" y="78.83" />
+<use xlink:href="#near-leaf" x="0" y="78.83" />
+<use xlink:href="#near-leaf" x="14.33" y="78.83" />
+<use xlink:href="#near-leaf" x="28.67" y="78.83" />
+<use xlink:href="#near-leaf" x="43" y="78.83" />
+<use xlink:href="#near-leaf" x="57.33" y="78.83" />
+<use xlink:href="#near-leaf" x="-28.67" y="93.17" />
+<use xlink:href="#near-leaf" x="-14.33" y="93.17" />
+<use xlink:href="#near-leaf" x="0" y="93.17" />
+<use xlink:href="#near-leaf" x="14.33" y="93.17" />
+<use xlink:href="#near-leaf" x="28.67" y="93.17" />
+<use xlink:href="#near-leaf" x="-14.33" y="107.5" />
+<use xlink:href="#near-leaf" x="0" y="107.5" />
+<use xlink:href="#near-leaf" x="14.33" y="107.5" />
+<use xlink:href="#near-leaf" x="-14.33" y="121.83" />
+<use xlink:href="#near-leaf" x="0" y="121.83" />
+<use xlink:href="#near-leaf" x="14.33" y="121.83" />
+<use xlink:href="#near-wood" x="-14.33" y="136.17" />
+<use xlink:href="#near-wood" x="0" y="136.17" />
+<use xlink:href="#near-wood" x="14.33" y="136.17" />
+<use xlink:href="#near-wood" x="-14.33" y="150.5" />
+<use xlink:href="#near-wood" x="0" y="150.5" />
+<use xlink:href="#near-wood" x="14.33" y="150.5" />
+<use xlink:href="#near-wood" x="-14.33" y="164.83" />
+<use xlink:href="#near-wood" x="0" y="164.83" />
+<use xlink:href="#near-wood" x="14.33" y="164.83" />
+<use xlink:href="#near-wood" x="-14.33" y="179.17" />
+<use xlink:href="#near-wood" x="0" y="179.17" />
+<use xlink:href="#near-wood" x="14.33" y="179.17" />
+<use xlink:href="#near-wood" x="-14.33" y="193.5" />
+<use xlink:href="#near-wood" x="0" y="193.5" />
+<use xlink:href="#near-wood" x="14.33" y="193.5" />
+<use xlink:href="#near-wood" x="-14.33" y="207.83" />
+<use xlink:href="#near-wood" x="0" y="207.83" />
+<use xlink:href="#near-wood" x="14.33" y="207.83" />
+<use xlink:href="#near-wood" x="-14.33" y="222.17" />
+<use xlink:href="#near-wood" x="0" y="222.17" />
+<use xlink:href="#near-wood" x="14.33" y="222.17" />
+<use xlink:href="#near-wood" x="-14.33" y="236.5" />
+<use xlink:href="#near-wood" x="0" y="236.5" />
+<use xlink:href="#near-wood" x="14.33" y="236.5" />
+<use xlink:href="#near-wood" x="-14.33" y="250.83" />
+<use xlink:href="#near-wood" x="0" y="250.83" />
+<use xlink:href="#near-wood" x="14.33" y="250.83" />
+<use xlink:href="#near-wood" x="-28.67" y="265.17" />
+<use xlink:href="#near-wood" x="-14.33" y="265.17" />
+<use xlink:href="#near-wood" x="0" y="265.17" />
+<use xlink:href="#near-wood" x="14.33" y="265.17" />
+<use xlink:href="#near-wood" x="28.67" y="265.17" />
+<use xlink:href="#near-wood" x="-43" y="279.5" />
+<use xlink:href="#near-wood" x="-28.67" y="279.5" />
+<use xlink:href="#near-wood" x="-14.33" y="279.5" />
+<use xlink:href="#near-wood" x="0" y="279.5" />
+<use xlink:href="#near-wood" x="14.33" y="279.5" />
+<use xlink:href="#near-wood" x="28.67" y="279.5" />
+<use xlink:href="#near-wood" x="43" y="279.5" />
+<use xlink:href="#near-wood" x="-57.33" y="293.83" />
+<use xlink:href="#near-wood" x="-43" y="293.83" />
+<use xlink:href="#near-wood" x="-28.67" y="293.83" />
+<use xlink:href="#near-wood" x="-14.33" y="293.83" />
+<use xlink:href="#near-wood" x="0" y="293.83" />
+<use xlink:href="#near-wood" x="14.33" y="293.83" />
+<use xlink:href="#near-wood" x="28.67" y="293.83" />
+<use xlink:href="#near-wood" x="43" y="293.83" />
+<use xlink:href="#near-wood" x="57.33" y="293.83" />
+<text x="0" y="353" font-size="29" font-weight="700" fill="#193d34" text-anchor="middle" >近くは小さな球</text>
+</g>
+<text x="498" y="846" font-size="26" font-weight="700" fill="#b33b25" text-anchor="middle" >近づく</text>
+<path d="M385 870L608 870" fill="none" stroke="#b33b25" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M598 860l13 10 -13 10" fill="none" stroke="#b33b25" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M611 929L388 929" fill="none" stroke="#193d34" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M398 919l-13 10 13 10" fill="none" stroke="#193d34" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="498" y="973" font-size="26" font-weight="700" fill="#193d34" text-anchor="middle" >遠ざかる</text>
+</g>
+<g id="three-dimensional" >
+<text x="986" y="704" font-size="32" font-weight="700" fill="#193d34" text-anchor="start" >三次元の格子に置くと</text>
+<path d="M1265 905L1265 752" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1265 905L1132.5 981.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1220.83 930.5L1220.83 777.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1265 854L1132.5 930.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1176.67 956L1176.67 803" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1265 803L1132.5 879.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1132.5 981.5L1132.5 828.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1265 752L1132.5 828.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1265 905L1265 752" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1265 905L1397.5 981.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1309.17 930.5L1309.17 777.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1265 854L1397.5 930.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1353.33 956L1353.33 803" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1265 803L1397.5 879.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1397.5 981.5L1397.5 828.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1265 752L1397.5 828.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1265 905L1132.5 981.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1265 905L1397.5 981.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1309.17 930.5L1176.67 1007" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1220.83 930.5L1353.33 1007" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1353.33 956L1220.83 1032.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1176.67 956L1309.17 1032.5" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1397.5 981.5L1265 1058" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<path d="M1132.5 981.5L1265 1058" fill="none" stroke="#9db7a5" stroke-width="1.35" opacity=".8"/>
+<defs><circle id="voxel-ball" r="25.5" fill="url(#jade)" stroke="#216352" stroke-width="1.45"/></defs>
+<use xlink:href="#voxel-ball" x="1265" y="905" />
+<use xlink:href="#voxel-ball" x="1265" y="854" />
+<use xlink:href="#voxel-ball" x="1220.83" y="930.5" />
+<use xlink:href="#voxel-ball" x="1309.17" y="930.5" />
+<use xlink:href="#voxel-ball" x="1265" y="803" />
+<use xlink:href="#voxel-ball" x="1220.83" y="879.5" />
+<use xlink:href="#voxel-ball" x="1176.67" y="956" />
+<use xlink:href="#voxel-ball" x="1309.17" y="879.5" />
+<use xlink:href="#voxel-ball" x="1265" y="956" />
+<use xlink:href="#voxel-ball" x="1353.33" y="956" />
+<use xlink:href="#voxel-ball" x="1220.83" y="981.5" />
+<use xlink:href="#voxel-ball" x="1309.17" y="981.5" />
+<path d="M1397.5 981.5L1397.5 828.5" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1397.5 981.5L1265 1058" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1353.33 1007L1353.33 854" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1397.5 930.5L1265 1007" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1309.17 1032.5L1309.17 879.5" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1397.5 879.5L1265 956" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1265 1058L1265 905" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1397.5 828.5L1265 905" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1132.5 981.5L1132.5 828.5" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1132.5 981.5L1265 1058" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1176.67 1007L1176.67 854" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1132.5 930.5L1265 1007" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1220.83 1032.5L1220.83 879.5" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1132.5 879.5L1265 956" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1265 1058L1265 905" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1132.5 828.5L1265 905" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1265 752L1132.5 828.5" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1265 752L1397.5 828.5" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1309.17 777.5L1176.67 854" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1220.83 777.5L1353.33 854" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1353.33 803L1220.83 879.5" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1176.67 803L1309.17 879.5" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1397.5 828.5L1265 905" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1132.5 828.5L1265 905" fill="none" stroke="#4d7d6d" stroke-width="1.55" opacity=".65"/>
+<path d="M1265 1058L1397.5 981.5" fill="none" stroke="#193d34" stroke-width="2.3" />
+<path d="M1265 1058L1132.5 981.5" fill="none" stroke="#193d34" stroke-width="2.3" />
+<path d="M1265 1058L1265 905" fill="none" stroke="#193d34" stroke-width="2.3" />
+<path d="M1265 752L1397.5 828.5" fill="none" stroke="#193d34" stroke-width="2.3" />
+<path d="M1265 752L1132.5 828.5" fill="none" stroke="#193d34" stroke-width="2.3" />
+<path d="M1397.5 981.5L1397.5 828.5" fill="none" stroke="#193d34" stroke-width="2.3" />
+<path d="M1132.5 981.5L1132.5 828.5" fill="none" stroke="#193d34" stroke-width="2.3" />
+<path d="M1397.5 828.5L1265 905" fill="none" stroke="#193d34" stroke-width="2.3" />
+<path d="M1132.5 828.5L1265 905" fill="none" stroke="#193d34" stroke-width="2.3" />
+<text x="1265" y="1105" font-size="24" font-weight="500" fill="#465e54" text-anchor="middle" >奥行き方向にも一マスに一つずつ</text>
+</g>
+<path d="M64 1138L1536 1138" fill="none" stroke="#c6cfc3" stroke-width="2" />
+<text x="64" y="1179" font-size="22" font-weight="500" fill="#465e54" text-anchor="start" >図は一例。球の間をどう補間するか、どこで細かさを変えるかは未定。</text>
+<text x="1536" y="1179" font-size="21" font-weight="500" fill="#465e54" text-anchor="end" >発案　山田佳江　／　図解　月野テンプレクス</text>
+</g>
+</svg>
