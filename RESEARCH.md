@@ -78,6 +78,16 @@ Petite Tomatoes では、**実行中に保持するシーンデータを視覚 5
 | [Godot Voxel Tools](https://github.com/Zylann/godot_voxel) | [MIT](https://github.com/Zylann/godot_voxel/blob/master/LICENSE.md)、Godot | 地形を区画ごとに出し入れし、視距離に応じて滑らかな地形の解像度を変える。ボクセル方式の比較対象。 |
 | [Voxel Farm](https://www.voxelfarm.com/chooseproduct.html) | 商用製品。上の開発記録と[2016年の球の例](https://procworld.blogspot.com/2016/03/displacement-and-beyond.html)を参照 | 粗い球から実際に衝突できる起伏を作る。地形の見た目と当たり判定をどこまで一致させるか。 |
 
+
+### 追加参考資料（2026年12月26日）：Matsynth — 生成による表面材質
+
+- **原典**：[Andreas Xirtus / Matsynth](https://github.com/xirtus/Matsynth)（README、MPL-2.0）、[技術報告](https://github.com/xirtus/Matsynth/blob/main/docs/reports/matsynth/index.html)、[着想のきっかけとなった作者の投稿](https://x.com/andreasxirtus/status/2136524711190282720)。書誌キー `Xirtus2026Matsynth`。論文ではなく公開実装・開発者の報告。
+- **手法**：樹皮の成長・亀裂、落ち葉の堆積・腐朽、岩の節理・風化を手続き的に生成し、色・法線・粗さ・高さの PBR マップへ焼き出す。種とパラメータから再生成できる。同じ材質を物体内部の座標でも評価する直接描画用 WGSL の実装や、テクセルより細かい模様を距離に応じて平均化する手法もある。
+- **作者報告値**：4素材の写真スキャンが 11.0 MB（1K JPEG）、Matsynth の Rust コードと調整曲線が 92 KB。4 CPU コアで 1024² の4素材を生成するのに約2.8秒。森林の距離では比較画像が良好だが、至近距離の樹皮・草・岩には合成感が残ると作者自身が記述。**Petite Tomatoes での実測ではない**。92 KB は生成器の配布量であり、展開後の画像・GPU保持量・描画時の負荷とは別。
+- **Petite Tomatoes への応用候補**：実験04「木漏れ日の谷」の岩・白樺の形状生成は維持し、材質を座標・種から直接評価する独立実験を検討する。WebGL 2 の GLSL で数学的原理から独自に試作し、遠近・再訪時の模様の同一性、見た目、配布量、CPU/GPUの保持量、FPS・生成時間を区別して比較する（[視覚500,000 Bの定義](BUDGET.md)）。WGSL は WebGL 2 へそのまま持ち込めない。直接評価のGPU負荷も測定対象とする。
+- **ライセンス**：MPL-2.0 はファイル単位のコピーレフト。対象ソースを取り込み、改変して配布する場合は当該ファイルをMPLの下で提供し、ライセンス表示を維持する。別ファイルで独立して作成したコードのMITライセンスまで変更する必要はない。原理やアイデアを参考に独自実装する場合も、先行資料として本項目で出典を残す。単なる言語翻訳・コード複製を独自実装扱いしない（[Mozilla公式FAQ](https://www.mozilla.org/en-US/MPL/2.0/FAQ/)）。本項目では外部コード・素材の取り込みや実装、性能の検証は行っていない。
+
+
 ## この調査から実験に持ち込むこと
 
 1. **形と模様の境界**　雲の研究で使われる輪郭の透過を、硬い岩にそのまま適用するのは難しい。欠けを通して見える空の広さを測り、どこから形を作る必要があるかを決める。
